@@ -167,6 +167,13 @@ Toutes les propriétés SwiftData ont une **valeur par défaut** (compatibilité
 - **Accès rapide** : `MenuBarExtra` (barre des menus), widget « Progression » (small), contrôle « Prochaine habitude » (`NextHabitControl`, Centre de contrôle, macOS 26+). macOS n'accepte pas de widgets tiers sur l'écran verrouillé ; seules les notifications de rappel (avec « Fait ✓ ») y apparaissent.
 - **Widget timeline** : une entrée toutes les 30 min jusqu'à minuit, pour que l'ordre et les statuts suivent l'heure.
 
+### 6.6 Distribution et mises à jour
+
+- Dépôt : `git@github.com:Zolkn-Sama/Orient.git` (privé), branche `main`.
+- `scripts/setup-auto-update.sh` installe un agent launchd (`com.zolkn-sama.orient.updater`) qui lance `scripts/auto-update.sh` toutes les 5 minutes. Le script fait un `git fetch` dans une copie dédiée (`~/Library/Application Support/OrientUpdater/Orient`) ; si `origin/main` a changé, il lance `scripts/install.sh` puis affiche une notification. Journal : `~/Library/Logs/OrientUpdater.log`.
+- Numéro de build = nombre de commits (`CURRENT_PROJECT_VERSION`), affiché dans Réglages → Version.
+- **Règle** : tout ce qui est poussé sur `main` doit compiler, car c'est installé automatiquement.
+
 ## 7. Conventions de code
 
 - SwiftUI moderne : `@Query`, `@Environment(\.modelContext)`, `@Observable` si besoin d'un modèle de vue
