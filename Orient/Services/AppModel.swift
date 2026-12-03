@@ -1,0 +1,165 @@
+import Foundation
+import Observation
+import SwiftData
+import SwiftUI
+import UserNotifications
+import WidgetKit
+
+/// État global de l'app : contexte SwiftData courant et opérations qui modifient les habitudes.
+@Observable
+final class AppModel {
+    static let shared = AppModel()
+
+    let container = SharedStore.container
+    /// Contexte utilisé par les vues ; remplacé quand le widget modifie le store depuis son processus.
+    private(set) var context: ModelContext
+    /// Change à chaque rechargement pour reconstruire les vues (et leurs `@Query`).
+    private(set) var generation = 0
+    var notificationsDenied = false
+    /// Section affichée dans la barre latérale (conservée lors des rechargements).
+    var section: AppSection = .today
+    private var lastSeenExternalChange = SharedStore.lastExternalChange
+
+    private init() {
+        context = container.mainContext
+    }
+
+    // MARK: - Synchronisation
+
+    /// Repart d'un contexte neuf pour relire les changements faits par le widget.
+    func reloadFromStore() {
+        lastSeenExternalChange = SharedStore.lastExternalChange
+        context = ModelContext(container)
+        generation += 1
+    }
+
+    /// Ne recharge que si le widget a écrit depuis la dernière lecture (évite de fermer une feuille ouverte).
+    func reloadIfExternallyChanged() {
+        if SharedStore.lastExternalChange > lastSeenExternalChange {
+            reloadFromStore()
+        }
+    }
+
+    /// À appeler après toute modification : sauvegarde, widgets, rappels.
+    func commit() {
+        do {
+            try context.save()
+        } catch {
+            print("Échec de la sauvegarde : \(error)")
+        }
+        WidgetRefresher.reloadAll()
+        ReminderScheduler.reschedule(habits: allHabits())
+    }
+
+    func allHabits() -> [Habit] {
+        (try? context.fetch(FetchDescriptor<Habit>())) ?? []
+    }
+
+    // MARK: - Actions
+
+    func toggle(_ habit: Habit, on date: Date = .now) {
+        let wasDone = habit.isDone(on: date)
+        habit.toggle(on: date)
+        didChangeProgress(of: habit, on: date, wasDone: wasDone)
+    }
+
+    func decrement(_ habit: Habit, on date: Date = .now) {
+        let wasDone = habit.isDone(on: date)
+        habit.decrement(on: date)
+        didChangeProgress(of: habit, on: date, wasDone: wasDone)
+    }
+
+    func markComplete(_ habit: Habit, on date: Date = .now) {
+        let wasDone = habit.isDone(on: date)
+        let missing = habit.target - habit.count(on: date)
+        let day = Calendar.current.startOfDay(for: date)
+        if missing > 0 { habit.completions.append(contentsOf: Array(repeating: day, count: missing)) }
+        didChangeProgress(of: habit, on: date, wasDone: wasDone)
+    }
+
+    func reset(_ habit: Habit, on date: Date = .now) {
+        let wasDone = habit.isDone(on: date)
+        habit.reset(on: date)
+        didChangeProgress(of: habit, on: date, wasDone: wasDone)
+    }
+
+    /// Incrémenté quand une journée devient parfaite : déclenche la célébration.
+    private(set) var celebrationCount = 0
+
+    private func didChangeProgress(of habit: Habit, on date: Date, wasDone: Bool) {
+        commit()
+        guard habit.isDone(on: date), !wasDone else { return }
+        let id = habit.id
+        Task { await ReminderIdentifier.removeRemainingToday(habitID: id, now: date) }
+        let todays = allHabits().filter { $0.isScheduled(on: date) }
+        if todays.allSatisfy({ $0.isDone(on: date) }) {
+            celebrationCount += 1
+        }
+    }
+
+    func insert(_ habit: Habit) {
+        habit.sortOrder = (allHabits().map(\.sortOrder).max() ?? -1) + 1
+        context.insert(habit)
+        commit()
+    }
+
+    /// Réordonne un sous-ensemble affiché (ex. habitudes du jour) sans perturber les autres.
+    func move(_ subset: [Habit], from source: IndexSet, to destination: Int) {
+        var moved = subset
+        moved.move(fromOffsets: source, toOffset: destination)
+        let subsetIDs = Set(subset.map(\.id))
+        var iterator = moved.makeIterator()
+        let ordered = Self.sorted(allHabits()).map { habit in
+            subsetIDs.contains(habit.id) ? (iterator.next() ?? habit) : habit
+        }
+        for (index, habit) in ordered.enumerated() {
+            habit.sortOrder = index
+        }
+        commit()
+    }
+
+    static func sorted(_ habits: [Habit]) -> [Habit] {
+        habits.sorted { ($0.sortOrder, $0.createdAt) < ($1.sortOrder, $1.createdAt) }
+    }
+
+    /// Les réglages (gels, couleurs…) influencent l'affichage des widgets.
+    func settingsDidChange() {
+        WidgetRefresher.reloadAll()
+    }
+
+    func delete(_ habit: Habit) {
+        let id = habit.id
+        context.delete(habit)
+        commit()
+        Task { await ReminderIdentifier.removeAll(habitID: id) }
+    }
+
+    /// Action « Fait ✓ » d'une notification : ne décoche jamais une habitude déjà faite.
+    func markDone(habitID: UUID) async {
+        reloadFromStore()
+        guard let habit = SharedStore.fetchHabit(id: habitID, in: context) else { return }
+        let now = Date.now
+        if !habit.isDone(on: now) {
+            // Pour un objectif multiple, « Fait ✓ » compte une réalisation.
+            habit.completions.append(Calendar.current.startOfDay(for: now))
+            commit()
+        }
+        guard habit.isDone(on: now) else { return }
+        await ReminderIdentifier.removeRemainingToday(habitID: habitID, now: now)
+    }
+
+    // MARK: - Autorisation
+
+    func refreshAuthorizationStatus() async {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        notificationsDenied = settings.authorizationStatus == .denied
+    }
+
+    func requestAuthorizationIfNeeded() async {
+        let center = UNUserNotificationCenter.current()
+        if await center.notificationSettings().authorizationStatus == .notDetermined {
+            _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
+        }
+        await refreshAuthorizationStatus()
+    }
+}

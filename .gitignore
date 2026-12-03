@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# Xcode — réglages propres à chaque utilisateur et produits de build
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.xcresult

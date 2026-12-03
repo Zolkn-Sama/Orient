@@ -6,9 +6,61 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		07DFD2A130C16B6A008535CB /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 07DFD2A030C16B6A008535CB /* WidgetKit.framework */; };
+		07DFD2A330C16B6A008535CB /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 07DFD2A230C16B6A008535CB /* SwiftUI.framework */; };
+		07DFD2B030C16B6B008535CB /* OrientWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 07DFD29E30C16B6A008535CB /* OrientWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		07DFD2AE30C16B6B008535CB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 07DFD28430C16AEA008535CB /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 07DFD29D30C16B6A008535CB;
+			remoteInfo = OrientWidgetExtension;
+		};
+		07DFD2CA30C16D00008535CB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 07DFD28430C16AEA008535CB /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 07DFD28B30C16AEA008535CB;
+			remoteInfo = Orient;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		07DFD2B530C16B6B008535CB /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				07DFD2B030C16B6B008535CB /* OrientWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		07DFD28C30C16AEA008535CB /* Orient.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Orient.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		07DFD29E30C16B6A008535CB /* OrientWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OrientWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		07DFD2A030C16B6A008535CB /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		07DFD2A230C16B6A008535CB /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		07DFD2B630C16CCB008535CB /* CLAUDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CLAUDE.md; sourceTree = "<group>"; };
+		07DFD2C230C16D00008535CB /* OrientTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OrientTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		07DFD2B130C16B6B008535CB /* Exceptions for "OrientWidget" folder in "OrientWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 07DFD29D30C16B6A008535CB /* OrientWidgetExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		07DFD28E30C16AEA008535CB /* Orient */ = {
@@ -16,10 +68,44 @@
 			path = Orient;
 			sourceTree = "<group>";
 		};
+		07DFD2A430C16B6A008535CB /* OrientWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				07DFD2B130C16B6B008535CB /* Exceptions for "OrientWidget" folder in "OrientWidgetExtension" target */,
+			);
+			path = OrientWidget;
+			sourceTree = "<group>";
+		};
+		07DFD2C030C16D00008535CB /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		07DFD2C130C16D00008535CB /* OrientTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = OrientTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		07DFD28930C16AEA008535CB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		07DFD29B30C16B6A008535CB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				07DFD2A330C16B6A008535CB /* SwiftUI.framework in Frameworks */,
+				07DFD2A130C16B6A008535CB /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		07DFD2C530C16D00008535CB /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,7 +119,12 @@
 			isa = PBXGroup;
 			children = (
 				07DFD28E30C16AEA008535CB /* Orient */,
+				07DFD2A430C16B6A008535CB /* OrientWidget */,
+				07DFD2C030C16D00008535CB /* Shared */,
+				07DFD2C130C16D00008535CB /* OrientTests */,
+				07DFD29F30C16B6A008535CB /* Frameworks */,
 				07DFD28D30C16AEA008535CB /* Products */,
+				07DFD2B630C16CCB008535CB /* CLAUDE.md */,
 			);
 			sourceTree = "<group>";
 		};
@@ -41,8 +132,19 @@
 			isa = PBXGroup;
 			children = (
 				07DFD28C30C16AEA008535CB /* Orient.app */,
+				07DFD29E30C16B6A008535CB /* OrientWidgetExtension.appex */,
+				07DFD2C230C16D00008535CB /* OrientTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		07DFD29F30C16B6A008535CB /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				07DFD2A030C16B6A008535CB /* WidgetKit.framework */,
+				07DFD2A230C16B6A008535CB /* SwiftUI.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -55,13 +157,16 @@
 				07DFD28830C16AEA008535CB /* Sources */,
 				07DFD28930C16AEA008535CB /* Frameworks */,
 				07DFD28A30C16AEA008535CB /* Resources */,
+				07DFD2B530C16B6B008535CB /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				07DFD2AF30C16B6B008535CB /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				07DFD28E30C16AEA008535CB /* Orient */,
+				07DFD2C030C16D00008535CB /* Shared */,
 			);
 			name = Orient;
 			packageProductDependencies = (
@@ -69,6 +174,53 @@
 			productName = Orient;
 			productReference = 07DFD28C30C16AEA008535CB /* Orient.app */;
 			productType = "com.apple.product-type.application";
+		};
+		07DFD29D30C16B6A008535CB /* OrientWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 07DFD2B230C16B6B008535CB /* Build configuration list for PBXNativeTarget "OrientWidgetExtension" */;
+			buildPhases = (
+				07DFD29A30C16B6A008535CB /* Sources */,
+				07DFD29B30C16B6A008535CB /* Frameworks */,
+				07DFD29C30C16B6A008535CB /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				07DFD2A430C16B6A008535CB /* OrientWidget */,
+				07DFD2C030C16D00008535CB /* Shared */,
+			);
+			name = OrientWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = OrientWidgetExtension;
+			productReference = 07DFD29E30C16B6A008535CB /* OrientWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		07DFD2C330C16D00008535CB /* OrientTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 07DFD2C730C16D00008535CB /* Build configuration list for PBXNativeTarget "OrientTests" */;
+			buildPhases = (
+				07DFD2C430C16D00008535CB /* Sources */,
+				07DFD2C530C16D00008535CB /* Frameworks */,
+				07DFD2C630C16D00008535CB /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				07DFD2CB30C16D00008535CB /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				07DFD2C030C16D00008535CB /* Shared */,
+				07DFD2C130C16D00008535CB /* OrientTests */,
+			);
+			name = OrientTests;
+			packageProductDependencies = (
+			);
+			productName = OrientTests;
+			productReference = 07DFD2C230C16D00008535CB /* OrientTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -81,6 +233,12 @@
 				LastUpgradeCheck = 2610;
 				TargetAttributes = {
 					07DFD28B30C16AEA008535CB = {
+						CreatedOnToolsVersion = 26.1.1;
+					};
+					07DFD29D30C16B6A008535CB = {
+						CreatedOnToolsVersion = 26.1.1;
+					};
+					07DFD2C330C16D00008535CB = {
 						CreatedOnToolsVersion = 26.1.1;
 					};
 				};
@@ -100,12 +258,28 @@
 			projectRoot = "";
 			targets = (
 				07DFD28B30C16AEA008535CB /* Orient */,
+				07DFD29D30C16B6A008535CB /* OrientWidgetExtension */,
+				07DFD2C330C16D00008535CB /* OrientTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		07DFD28A30C16AEA008535CB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		07DFD29C30C16B6A008535CB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		07DFD2C630C16D00008535CB /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +296,34 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		07DFD29A30C16B6A008535CB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		07DFD2C430C16D00008535CB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		07DFD2AF30C16B6B008535CB /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 07DFD29D30C16B6A008535CB /* OrientWidgetExtension */;
+			targetProxy = 07DFD2AE30C16B6B008535CB /* PBXContainerItemProxy */;
+		};
+		07DFD2CB30C16D00008535CB /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 07DFD28B30C16AEA008535CB /* Orient */;
+			targetProxy = 07DFD2CA30C16D00008535CB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		07DFD29530C16AEB008535CB /* Debug */ = {
@@ -178,7 +379,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.1;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -235,7 +436,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.1;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = macosx;
@@ -248,13 +449,17 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/Orient.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KLK5832KFM;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -278,13 +483,17 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/Orient.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KLK5832KFM;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -298,6 +507,110 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		07DFD2B330C16B6B008535CB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = Config/OrientWidget.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KLK5832KFM;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = OrientWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Orient;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Zolkn-sama.Orient.OrientWidget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		07DFD2B430C16B6B008535CB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = Config/OrientWidget.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KLK5832KFM;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = OrientWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Orient;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Zolkn-sama.Orient.OrientWidget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		07DFD2C830C16D00008535CB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KLK5832KFM;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Zolkn-sama.OrientTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		07DFD2C930C16D00008535CB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KLK5832KFM;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Zolkn-sama.OrientTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 			};
@@ -320,6 +633,24 @@
 			buildConfigurations = (
 				07DFD29830C16AEB008535CB /* Debug */,
 				07DFD29930C16AEB008535CB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		07DFD2B230C16B6B008535CB /* Build configuration list for PBXNativeTarget "OrientWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				07DFD2B330C16B6B008535CB /* Debug */,
+				07DFD2B430C16B6B008535CB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		07DFD2C730C16D00008535CB /* Build configuration list for PBXNativeTarget "OrientTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				07DFD2C830C16D00008535CB /* Debug */,
+				07DFD2C930C16D00008535CB /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
