@@ -13,6 +13,9 @@ LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchSe
 BUILD_NUMBER="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
 COMMIT="$(git rev-parse --short HEAD 2>/dev/null || echo inconnu)"
 
+# Contenu privé de Max (illustrations, répliques) : présent seulement en local.
+[[ -x scripts/prepare-max.sh ]] && ./scripts/prepare-max.sh
+
 echo "▸ Compilation (Release, build $BUILD_NUMBER · $COMMIT)…"
 xcodebuild -project Orient.xcodeproj -scheme Orient -configuration Release \
   -destination 'platform=macOS,arch=arm64' -allowProvisioningUpdates \

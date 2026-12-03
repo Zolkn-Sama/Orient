@@ -6,6 +6,7 @@ import SwiftUI
 struct DashboardView: View {
     @Environment(SheetRouter.self) private var router
     @Query(sort: [SortDescriptor(\Habit.sortOrder), SortDescriptor(\Habit.createdAt)]) private var habits: [Habit]
+    @Query(sort: \MoodEntry.day) private var moods: [MoodEntry]
     @AppStorage(AppSettings.Key.accentHex, store: AppSettings.defaults) private var accentHex = "#34C759"
     @AppStorage(AppSettings.Key.firstWeekday, store: AppSettings.defaults) private var firstWeekday = 2
     @AppStorage(AppSettings.Key.freezesEnabled, store: AppSettings.defaults) private var freezesEnabled = true
@@ -39,6 +40,10 @@ struct DashboardView: View {
 
                     card("Réussite quotidienne — 30 derniers jours") {
                         dailyChart(stats.daily, accent: accent)
+                    }
+
+                    card("Humeur avec Max — 30 derniers jours") {
+                        moodChart(now: now)
                     }
 
                     HStack(alignment: .top, spacing: 16) {
@@ -114,6 +119,52 @@ struct DashboardView: View {
         }
         .chartXSelection(value: $selectedDay)
         .frame(height: 180)
+    }
+
+    private func moodChart(now: Date) -> some View {
+        let start = Calendar.current.date(byAdding: .day, value: -29, to: Calendar.current.startOfDay(for: now)) ?? now
+        let recent = moods.filter { $0.day >= start }
+        let average = recent.isEmpty ? nil : Double(recent.map(\.rating).reduce(0, +)) / Double(recent.count)
+
+        return VStack(alignment: .leading, spacing: 8) {
+            if recent.isEmpty {
+                Text("Réponds à Max dans « Aujourd'hui » pour suivre ton humeur.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            } else {
+                if let average {
+                    Text("Moyenne : \(Mood.emoji(Int(average.rounded()))) \(Mood.label(Int(average.rounded()))) · \(recent.count) jour(s) renseigné(s)")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+                Chart(recent) { entry in
+                    LineMark(x: .value("Jour", entry.day, unit: .day), y: .value("Humeur", entry.rating))
+                        .foregroundStyle(Color.maxBrown.opacity(0.6))
+                        .lineStyle(StrokeStyle(lineWidth: 2))
+                        .interpolationMethod(.monotone)
+                    PointMark(x: .value("Jour", entry.day, unit: .day), y: .value("Humeur", entry.rating))
+                        .foregroundStyle(Color.maxBrown)
+                        .symbolSize(70)
+                        .annotation(position: .top, spacing: 2) {
+                            Text(Mood.emoji(entry.rating)).font(.caption)
+                        }
+                }
+                .chartXScale(domain: start...now)
+                .chartYScale(domain: 0.5...5.8)
+                .chartYAxis {
+                    AxisMarks(values: Array(Mood.range)) { value in
+                        AxisGridLine().foregroundStyle(.secondary.opacity(0.2))
+                        AxisValueLabel { Text(Mood.emoji(value.as(Int.self) ?? 3)) }
+                    }
+                }
+                .chartXAxis {
+                    AxisMarks(values: .stride(by: .day, count: 7)) { _ in
+                        AxisValueLabel(format: .dateTime.day().month(.abbreviated))
+                    }
+                }
+                .frame(height: 160)
+            }
+        }
     }
 
     private func habitChart(_ rows: [DashboardStats.HabitRate]) -> some View {

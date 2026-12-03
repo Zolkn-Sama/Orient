@@ -44,6 +44,12 @@ log "Nouvelle version ${REMOTE:0:7} (installée : ${INSTALLED:0:7}) — mise à 
 git reset --quiet --hard "origin/$BRANCH"
 git clean -qfd
 
+# Contenu privé de Max (non versionné) : copié depuis la sauvegarde faite par prepare-max.sh.
+if [[ -d "$SUPPORT/private/Max" ]]; then
+  mkdir -p Orient/Max
+  rsync -a "$SUPPORT/private/Max/" Orient/Max/
+fi
+
 if ORIENT_QUIET=1 ./scripts/install.sh; then
   echo "$REMOTE" > "$STATE"
   MESSAGE="$(git log -1 --pretty=%s)"

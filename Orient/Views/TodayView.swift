@@ -32,9 +32,15 @@ struct TodayView: View {
                 NotificationsDeniedBanner()
             }
             if habits.isEmpty {
-                emptyState
+                ScrollView {
+                    MaxMoodCard().padding(20)
+                    emptyState
+                }
             } else {
                 List {
+                    MaxMoodCard()
+                        .listRowSeparator(.hidden)
+
                     SummaryHeader(habits: habits, todayHabits: scheduled, date: now)
                         .listRowSeparator(.hidden)
 

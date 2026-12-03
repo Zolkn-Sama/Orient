@@ -97,6 +97,31 @@ final class AppModel {
         }
     }
 
+    // MARK: - Humeur
+
+    func mood(on date: Date = .now) -> MoodEntry? {
+        let day = Calendar.current.startOfDay(for: date)
+        let next = Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day
+        var descriptor = FetchDescriptor<MoodEntry>(predicate: #Predicate { $0.day >= day && $0.day < next })
+        descriptor.fetchLimit = 1
+        return try? context.fetch(descriptor).first
+    }
+
+    /// Enregistre (ou remplace) l'humeur du jour en un clic.
+    func setMood(_ rating: Int, on date: Date = .now) {
+        if let entry = mood(on: date) {
+            entry.rating = Mood.clamp(rating)
+            entry.updatedAt = .now
+        } else {
+            context.insert(MoodEntry(day: date, rating: rating))
+        }
+        do {
+            try context.save()
+        } catch {
+            print("Échec de la sauvegarde de l'humeur : \(error)")
+        }
+    }
+
     func insert(_ habit: Habit) {
         habit.sortOrder = (allHabits().map(\.sortOrder).max() ?? -1) + 1
         context.insert(habit)
