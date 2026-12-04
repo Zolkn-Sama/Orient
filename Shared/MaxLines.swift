@@ -32,32 +32,27 @@ nonisolated enum MaxLines {
     ) -> (title: String, body: String) {
         let title = "Max · \(habit)"
         let goal = target > 1 ? " (\(target) \(unit.isEmpty ? "fois" : unit))" : ""
-        let streakPart: String
-        switch streak {
-        case 0: streakPart = ""
-        case 1: streakPart = " Ta série a commencé hier, on continue ?"
-        default: streakPart = " 🔥 \(streak) jours d'affilée, ne lâche rien !"
-        }
+        let streakPart = streak >= 2 ? " 🔥 \(streak) jours !" : ""
 
         let options: [String]
         switch mood {
         case .some(1...2):
             options = [
-                "Il est \(time). Juste un petit « \(habit) »\(goal), à ton rythme, sans pression. 🤎",
-                "Coucou, c'est l'heure de « \(habit) ». Même un tout petit peu, ça compte.",
-                "\(time) : je te rappelle « \(habit) ». Je suis fier de toi rien que pour essayer.",
+                "Un petit « \(habit) » tout doux ? 🤎",
+                "On fait « \(habit) » ensemble, sans pression ?",
+                "Même un tout petit « \(habit) », ça compte !",
             ]
         case .some(4...5):
             options = [
-                "\(time) ! C'est parti pour « \(habit) »\(goal), avec toute cette énergie ! 💪",
-                "Hop, « \(habit) » t'attend ! On garde le rythme ?",
-                "C'est l'heure de « \(habit) ». Tu es en forme, on fonce !",
+                "C'est parti pour « \(habit) »\(goal) ! 💪",
+                "Hop, « \(habit) » t'attend !",
+                "On fonce sur « \(habit) » ?",
             ]
         default:
             options = [
-                "Il est \(time) : c'est le moment de « \(habit) »\(goal).",
-                "Petit rappel de ma part : « \(habit) » t'attend.",
-                "« \(habit) », c'est maintenant ! Je te prépare une case à cocher. ✅",
+                "C'est l'heure de « \(habit) »\(goal) !",
+                "« \(habit) » t'attend, on y va ?",
+                "\(time) : on fait « \(habit) » ? ✅",
             ]
         }
         return (title, pick(options, day: day, salt: "rem\(habit)\(time)") + streakPart)
@@ -65,7 +60,7 @@ nonisolated enum MaxLines {
 
     /// Texte d'une notification reportée (« Plus tard »).
     static func snoozed(habit: String) -> (title: String, body: String) {
-        ("Max · \(habit)", "Je reviens comme promis : on fait « \(habit) » maintenant ? ⏰")
+        ("Max · \(habit)", "Me revoilà ! On fait « \(habit) » ? ⏰")
     }
 
     /// Ce que Max dit dans l'app à propos du prochain rappel de la journée.
@@ -76,26 +71,19 @@ nonisolated enum MaxLines {
         case 1..<60: when = "Dans \(minutes) min"
         default: when = "À \(time)"
         }
-        let tail: String
-        if streak >= 2 {
-            tail = " — \(streak) jours de série à protéger 🔥"
-        } else if let mood, mood <= 2 {
-            tail = ", tout en douceur"
-        } else {
-            tail = ""
-        }
-        return "\(when) : « \(habit) »\(tail)."
+        let tail = streak >= 2 ? " 🔥 \(streak)" : (mood.map { $0 <= 2 } == true ? ", tout doux" : "")
+        return "\(when) : « \(habit) »\(tail)"
     }
 
     static func lateReminder(habit: String, time: String) -> String {
-        "« \(habit) » était prévue à \(time). Pas de souci, il est encore temps !"
+        "« \(habit) » (\(time)), il est encore temps !"
     }
 
     static func allDoneToday(day: Date) -> String {
         pick([
-            "Tout est coché pour aujourd'hui. Je fais une sieste bien méritée ! 😴",
-            "Journée parfaite ! Je suis fier de toi. ⭐️",
-            "Rien d'autre à faire : profite de ta soirée !",
+            "Tout est coché, je file faire la sieste ! 😴",
+            "Journée parfaite, je suis fier de toi ! ⭐️",
+            "Plus rien à faire, profite de ta soirée !",
         ], day: day, salt: "alldone")
     }
 
@@ -114,81 +102,55 @@ nonisolated enum MaxLines {
     }
 
     static func weekComment(rate: Double?, delta: Double?, perfectDays: Int, elapsedDays: Int, isCurrentWeek: Bool, mood: Double?) -> String {
-        guard let rate else {
-            return "Pas encore de données cette semaine. On commence aujourd'hui ?"
-        }
+        guard let rate else { return "Une semaine toute neuve, on la remplit ensemble ?" }
         let pct = Int((rate * 100).rounded())
-        var text: String
-        switch rate {
-        case 0.95...:
-            text = "\(pct) % cette semaine, c'est exceptionnel !"
-        case 0.75..<0.95:
-            text = "\(pct) % de réussite, très belle semaine !"
-        case 0.5..<0.75:
-            text = "\(pct) % : la moitié du chemin est faite, on peut faire encore mieux."
-        default:
-            text = "\(pct) % pour l'instant. Pas de panique, chaque case cochée compte."
-        }
-        if let delta, abs(delta) >= 0.05 {
-            let pts = Int((abs(delta) * 100).rounded())
-            text += delta > 0 ? " +\(pts) pts par rapport à la semaine dernière 📈" : " C'est \(pts) pts de moins que la semaine dernière, on remonte ?"
-        }
-        if perfectDays > 0 {
-            text += " \(perfectDays) jour\(perfectDays > 1 ? "s" : "") parfait\(perfectDays > 1 ? "s" : "") ⭐️"
-        }
         if isCurrentWeek, let mood, mood < 2.5 {
-            text += " Et prends soin de toi, ton humeur a été basse ces jours-ci. 🤎"
+            return "Semaine pas facile, on ralentit un peu ? 🤎"
         }
-        return text
+        if let delta, delta >= 0.1 {
+            return "+\(Int((delta * 100).rounded())) pts sur la semaine dernière, ça grimpe ! 📈"
+        }
+        switch rate {
+        case 0.95...: return "Semaine parfaite, je suis tout fier ! ⭐️"
+        case 0.75..<0.95: return "\(pct) % cette semaine, quelle régularité !"
+        case 0.5..<0.75: return "\(pct) % : encore un petit effort et c'est top !"
+        default: return "\(pct) % pour l'instant, on s'y remet ensemble ?"
+        }
     }
 
     static func dashboardComment(progress: PlayerProgress, bestStreak: Int, rate30: Double?, moodAverage: Double?) -> String {
-        var parts: [String] = []
-        let missing = progress.xpNeeded - progress.xpIntoLevel
+        if let moodAverage, moodAverage < 2.5 {
+            return "Ces temps-ci c'est dur, on y va plus doucement ? 🤎"
+        }
         if progress.fraction >= 0.8 {
-            parts.append("Plus que \(missing) XP avant le niveau \(progress.level + 1) !")
-        } else {
-            parts.append("Niveau \(progress.level), « \(progress.title) ». ")
+            return "Plus que \(progress.xpNeeded - progress.xpIntoLevel) XP et c'est le niveau \(progress.level + 1) !"
         }
         if bestStreak >= 7 {
-            parts.append("Ta meilleure série en cours atteint \(bestStreak) jours 🔥")
-        } else if bestStreak > 0 {
-            parts.append("Ta série monte à \(bestStreak) jour\(bestStreak > 1 ? "s" : ""), encore un effort pour la semaine complète.")
+            return "\(bestStreak) jours de série, tu es inarrêtable 🔥"
         }
         if let rate30 {
             let pct = Int((rate30 * 100).rounded())
-            parts.append(rate30 >= 0.7 ? "\(pct) % de réussite sur 30 jours, bravo !" : "\(pct) % sur 30 jours : on vise un peu plus haut ?")
+            return rate30 >= 0.7 ? "\(pct) % ce mois-ci, bravo champion !" : "\(pct) % ce mois-ci, on vise un peu plus haut ?"
         }
-        if let moodAverage {
-            if moodAverage >= 4 {
-                parts.append("Et tu sembles de bonne humeur ces temps-ci 😄")
-            } else if moodAverage < 2.5 {
-                parts.append("Ton humeur est basse ces temps-ci, n'hésite pas à alléger tes journées. 🤎")
-            }
-        }
-        return parts.joined(separator: " ")
+        return "Niveau \(progress.level) « \(progress.title) » : on continue comme ça !"
     }
 
     static func habitComment(name: String, info: StreakInfo, rate30: Double?, risk: HabitSchedule.TodayRisk) -> String {
         switch risk {
-        case .freezeWillBeUsed:
-            return "Si « \(name) » n'est pas faite ce soir, j'utiliserai un gel ❄️ pour sauver ta série."
-        case .streakWillBreak:
-            return "Attention, ta série de \(info.current) jours est en jeu ce soir !"
-        case .none:
-            break
+        case .freezeWillBeUsed: return "Pas fait ce soir ? Un gel ❄️ te protège."
+        case .streakWillBreak: return "\(info.current) jours de série en jeu ce soir, on y va ?"
+        case .none: break
         }
         if info.current > 0 && info.current == info.best && info.best >= 3 {
-            return "Record personnel en cours : \(info.current) jours ! 🏆"
+            return "Record en cours : \(info.current) jours ! 🏆"
         }
         if let next = HabitSchedule.milestones.first(where: { $0 > info.current }), info.current > 0, next - info.current <= 3 {
-            return "Plus que \(next - info.current) jour\(next - info.current > 1 ? "s" : "") pour la médaille des \(next) jours 🏅"
+            return "Encore \(next - info.current) jour\(next - info.current > 1 ? "s" : "") et c'est la médaille des \(next) ! 🏅"
         }
         if let rate30 {
-            let pct = Int((rate30 * 100).rounded())
-            return rate30 >= 0.8 ? "\(pct) % de réussite ce mois-ci, c'est une vraie habitude maintenant !" : "\(pct) % ce mois-ci. Un rappel à une meilleure heure aiderait peut-être ?"
+            return rate30 >= 0.8 ? "Ça devient une vraie habitude, bravo !" : "Et si on changeait l'heure du rappel ?"
         }
-        return "On commence cette habitude ensemble ?"
+        return "On commence ensemble ?"
     }
 
     static func greeting(at date: Date, calendar: Calendar = .current) -> String {

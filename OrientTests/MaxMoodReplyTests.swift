@@ -2,6 +2,7 @@ import XCTest
 
 final class MaxMoodReplyTests: XCTestCase {
     private let day = Date(timeIntervalSince1970: 1_796_000_000)
+    private var days: [Date] { (0..<60).map { day.addingTimeInterval(Double($0) * 86_400) } }
 
     private func context(
         yesterdayDone: [String] = ["Lire", "Courir"],
@@ -24,56 +25,58 @@ final class MaxMoodReplyTests: XCTestCase {
         return c
     }
 
-    func testLowMoodPraisesYesterdayAndSuggestsTheEasiestHabit() {
-        let reply = MaxMoodReply.compose(rating: 1, context: context(), day: day)
-        XCTAssertTrue(reply.contains("« Lire » et « Courir »"), reply)
-        XCTAssertTrue(reply.contains("choisis « Yoga »"), reply)
+    /// Toutes les répliques possibles pour une humeur et un contexte.
+    private func replies(_ rating: Int, _ c: MoodContext) -> Set<String> {
+        Set(days.map { MaxMoodReply.compose(rating: rating, context: c, day: $0) })
     }
 
-    func testNeutralMoodGivesYesterdayScoreAndNextHabit() {
-        let reply = MaxMoodReply.compose(rating: 3, context: context(), day: day)
-        XCTAssertTrue(reply.contains("Hier : 2/3"), reply)
-        XCTAssertTrue(reply.contains("on commence par « Boire de l'eau » à 12:00"), reply)
+    func testRepliesAreShortSingleSentences() {
+        for rating in Mood.range {
+            for line in replies(rating, context()) {
+                XCTAssertLessThanOrEqual(line.count, 70, "Trop long : \(line)")
+                XCTAssertFalse(line.contains("Hier : 2/3"), line)
+            }
+        }
     }
 
-    func testHighMoodMentionsMissedHabitAndStreak() {
-        let reply = MaxMoodReply.compose(rating: 5, context: context(), day: day)
-        XCTAssertTrue(reply.contains("« Méditer » est passée à la trappe"), reply)
-        XCTAssertTrue(reply.contains("9 jours 🔥"), reply)
+    func testLowMoodLinksToYesterdayOrTheEasiestHabit() {
+        let all = replies(1, context())
+        XCTAssertTrue(all.contains("Bravo pour « Lire » hier ! Aujourd'hui, on y va tout doux."), "\(all)")
+        XCTAssertTrue(all.contains("Et si on faisait juste « Yoga » ensemble ?"), "\(all)")
     }
 
-    func testPerfectYesterdayAndAllDoneToday() {
-        let c = context(yesterdayMissed: [], pending: [], todayPlanned: 2)
-        let reply = MaxMoodReply.compose(rating: 4, context: c, day: day)
-        XCTAssertTrue(reply.contains("carton plein (2/2)"), reply)
-        XCTAssertTrue(reply.contains("déjà tout coché"), reply)
+    func testNeutralMoodProposesNextHabitOrCatchUp() {
+        let all = replies(3, context())
+        XCTAssertTrue(all.contains("Prochaine étape : « Boire de l'eau » à 12:00, on y va ?"), "\(all)")
+        XCTAssertTrue(all.contains("On rattrape « Méditer » aujourd'hui ?"), "\(all)")
     }
 
-    func testFreezeUsedYesterdayIsMentioned() {
+    func testHighMoodCelebratesStreak() {
+        XCTAssertTrue(replies(5, context()).contains("« Boire de l'eau » en est à 9 jours 🔥 On l'allonge ?"))
+    }
+
+    func testAllDoneToday() {
+        let line = MaxMoodReply.compose(rating: 4, context: context(pending: [], todayPlanned: 2), day: day)
+        XCTAssertTrue(line.hasPrefix("Tout est coché") || line.hasPrefix("Journée bouclée"), line)
+    }
+
+    func testFreezeMentionedWhenMoodIsLow() {
         let c = context(yesterdayDone: [], yesterdayMissed: ["Courir"], frozen: ["Courir"])
-        let reply = MaxMoodReply.compose(rating: 2, context: c, day: day)
-        XCTAssertTrue(reply.contains("Un gel ❄️ a sauvé ta série « Courir » hier"), reply)
+        XCTAssertTrue(replies(2, c).contains("Ta série « Courir » est bien au chaud grâce à un gel ❄️"))
     }
 
-    func testNothingPlannedTodayAndNoHistory() {
-        let reply = MaxMoodReply.compose(rating: 3, context: MoodContext(), day: day)
-        XCTAssertTrue(reply.contains("journée libre"), reply)
-        XCTAssertFalse(reply.contains("Hier"), reply)
+    func testNothingPlannedToday() {
+        let c = context(yesterdayDone: [], yesterdayMissed: [], pending: [], todayPlanned: 0, easiest: nil, topStreak: nil)
+        XCTAssertEqual(replies(5, c), ["Rien de prévu ? Et si on faisait un peu de sport ?"])
     }
 
-    func testCustomLineCanOpenTheReply() {
-        let days = (0..<30).map { day.addingTimeInterval(Double($0) * 86_400) }
-        let replies = days.map { MaxMoodReply.compose(rating: 5, context: MoodContext(), day: $0, custom: "Et si on faisait du sport ?") }
-        XCTAssertTrue(replies.contains { $0.hasPrefix("Et si on faisait du sport ?") })
+    func testCustomLineIsOneOfTheChoices() {
+        let all = Set(days.map { MaxMoodReply.compose(rating: 5, context: context(), day: $0, custom: "Et si on faisait du sport ?") })
+        XCTAssertTrue(all.contains("Et si on faisait du sport ?"))
     }
 
     func testStableWithinTheDay() {
         XCTAssertEqual(MaxMoodReply.compose(rating: 4, context: context(), day: day),
                        MaxMoodReply.compose(rating: 4, context: context(), day: day))
-    }
-
-    func testListFormatting() {
-        XCTAssertEqual(MaxMoodReply.list(["A"]), "« A »")
-        XCTAssertEqual(MaxMoodReply.list(["A", "B", "C", "D"]), "« A », « B » et 2 autres")
     }
 }

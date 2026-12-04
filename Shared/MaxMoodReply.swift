@@ -32,7 +32,9 @@ nonisolated struct MoodContext: Sendable, Equatable {
     }
 }
 
-/// Réponse de Max à l'humeur : ouverture selon l'humeur + retour sur hier + programme du jour.
+/// Réponse de Max à l'humeur : **une seule phrase courte**, dans l'esprit des répliques de RelaxMax
+/// (« Un temps à sortir dehors ! », « Et si on faisait un peu de sport ? ») — Max propose, avec « on »,
+/// en s'appuyant sur ce qui s'est passé hier ou sur ce qui reste à faire aujourd'hui.
 nonisolated enum MaxMoodReply {
     enum Tone { case gentle, steady, energetic }
 
@@ -44,104 +46,78 @@ nonisolated enum MaxMoodReply {
         }
     }
 
-    static let openers: [[String]] = [
-        ["Je suis là pour toi. 🤎", "Ce n'est pas grave d'avoir un jour sans.", "Merci de me le dire, on y va tout doux."],
-        ["Journée un peu molle ? Je comprends.", "Pas besoin d'être parfait aujourd'hui.", "On va se remettre en route tranquillement."],
-        ["Ça va, c'est une bonne base !", "Une journée normale, parfaite pour garder le rythme.", "Tranquille mais présent, j'aime ça."],
-        ["Super, content de te voir comme ça !", "Belle énergie aujourd'hui !", "Ton sourire, c'est mon carburant."],
-        ["Waouh, quelle forme ! 🏆", "Tu rayonnes aujourd'hui !", "Pleine forme ? J'adore !"],
-    ]
-
-    static func compose(rating: Int, context: MoodContext, day: Date, custom: String? = nil) -> String {
+    static func compose(rating: Int, context c: MoodContext, day: Date, custom: String? = nil) -> String {
         let rating = Mood.clamp(rating)
-        var pool = openers[rating - 1]
-        if let custom, !custom.isEmpty { pool.append(custom) }
-        let opener = MaxLines.pick(pool, day: day, salt: "open\(rating)")
-        let tone = tone(for: rating)
-        return [opener, yesterdayLine(context, tone: tone, day: day), todayLine(context, tone: tone, day: day)]
-            .compactMap { $0 }
-            .joined(separator: " ")
+        // Tout est déjà fait : rien à proposer, on félicite.
+        if c.todayPlanned > 0 && c.todayPending.isEmpty {
+            return MaxLines.pick(["Tout est coché, on s'offre une pause bien méritée ?",
+                                  "Journée bouclée ! Un petit goûter pour fêter ça ?"],
+                                 day: day, salt: "done\(rating)")
+        }
+        var candidates = lines(tone: tone(for: rating), context: c)
+        if let custom, !custom.isEmpty { candidates.append(custom) }
+        return MaxLines.pick(candidates, day: day, salt: "mood\(rating)")
     }
 
-    // MARK: - Hier
-
-    static func yesterdayLine(_ c: MoodContext, tone: Tone, day: Date) -> String? {
-        var line: String?
-        let planned = c.yesterdayPlanned
-        let done = c.yesterdayDone.count
-
-        if planned == 0 {
-            line = nil
-        } else if done >= planned {
-            line = switch tone {
-            case .gentle: "Et hier tu as tout réussi (\(done)/\(planned)), tu peux être fier de toi."
-            case .steady: "Hier, journée parfaite : \(done)/\(planned) ⭐️"
-            case .energetic: "Hier c'était carton plein (\(done)/\(planned)), on recommence ?"
-            }
-        } else if done > 0 {
-            let names = list(c.yesterdayDone)
-            let missed = c.yesterdayMissed.first.map { "« \($0) »" } ?? "une habitude"
-            line = switch tone {
-            case .gentle: "Hier tu as quand même fait \(names), c'est déjà beaucoup."
-            case .steady: "Hier : \(done)/\(planned), avec \(names) de fait."
-            case .energetic: "Hier \(done)/\(planned) ; \(missed) est passée à la trappe, on se rattrape aujourd'hui ?"
-            }
-        } else {
-            line = switch tone {
-            case .gentle: "Hier a été difficile aussi, on repart sans culpabiliser."
-            case .steady: "Hier, rien n'a été coché : aujourd'hui est une nouvelle page."
-            case .energetic: "Hier rien de coché ? Avec cette forme, on rattrape ça !"
-            }
-        }
-
-        if let frozen = c.yesterdayFrozen.first {
-            let freeze = "Un gel ❄️ a sauvé ta série « \(frozen) » hier."
-            line = line.map { "\($0) \(freeze)" } ?? freeze
-        }
-        return line
-    }
-
-    // MARK: - Aujourd'hui
-
-    static func todayLine(_ c: MoodContext, tone: Tone, day: Date) -> String {
-        if c.todayPlanned == 0 {
-            return switch tone {
-            case .gentle: "Rien de prévu aujourd'hui : profites-en pour te reposer."
-            case .steady: "Pas d'habitude prévue aujourd'hui, journée libre !"
-            case .energetic: "Rien de prévu ? Parfait pour une activité bonus !"
-            }
-        }
-        guard let next = c.todayPending.first else {
-            return "Et tu as déjà tout coché aujourd'hui 🎉"
-        }
-        let at = next.time.map { " à \($0)" } ?? ""
-        let remaining = c.todayPending.count
+    /// Phrases possibles selon le contexte ; Max en choisit une par jour.
+    static func lines(tone: Tone, context c: MoodContext) -> [String] {
+        let next = c.todayPending.first
+        let at = next?.time.map { " à \($0)" } ?? ""
+        let yesterdayPerfect = c.yesterdayPlanned > 0 && c.yesterdayDone.count >= c.yesterdayPlanned
+        var result: [String] = []
 
         switch tone {
         case .gentle:
-            let easy = c.easiest ?? next.name
-            return "Aujourd'hui, si tu ne fais qu'une chose, choisis « \(easy) »."
-        case .steady:
-            return remaining == 1
-                ? "Il te reste « \(next.name) »\(at), et la journée est bouclée."
-                : "Au programme : \(remaining) habitudes, on commence par « \(next.name) »\(at) ?"
-        case .energetic:
-            var text = "\(remaining) habitude\(remaining > 1 ? "s" : "") au programme, dont « \(next.name) »\(at)."
-            if let streak = c.topStreak, streak.days >= 3 {
-                text += " Ta série « \(streak.name) » est à \(streak.days) jours 🔥"
+            if let frozen = c.yesterdayFrozen.first {
+                result.append("Ta série « \(frozen) » est bien au chaud grâce à un gel ❄️")
             }
-            return text
-        }
-    }
+            if yesterdayPerfect {
+                result.append("Hier c'était parfait, aujourd'hui on souffle un peu ?")
+            } else if let done = c.yesterdayDone.first {
+                result.append("Bravo pour « \(done) » hier ! Aujourd'hui, on y va tout doux.")
+            } else if c.yesterdayPlanned > 0 {
+                result.append("Nouvelle journée, nouveau départ, on y va doucement ?")
+            }
+            if let easy = c.easiest ?? next?.name {
+                result.append("Et si on faisait juste « \(easy) » ensemble ?")
+            }
+            if c.todayPlanned == 0 {
+                result.append("Rien de prévu : un bon plaid et on se repose ?")
+            }
 
-    /// « « A » et « B » » ou « « A », « B » et 2 autres ».
-    static func list(_ names: [String]) -> String {
-        let quoted = names.map { "« \($0) »" }
-        switch quoted.count {
-        case 0: return ""
-        case 1: return quoted[0]
-        case 2: return "\(quoted[0]) et \(quoted[1])"
-        default: return "\(quoted[0]), \(quoted[1]) et \(quoted.count - 2) autre\(quoted.count > 3 ? "s" : "")"
+        case .steady:
+            if yesterdayPerfect {
+                result.append("Hier 100 % ! On continue sur cette lancée ?")
+            } else if let missed = c.yesterdayMissed.first, c.yesterdayPlanned > 0 {
+                result.append("On rattrape « \(missed) » aujourd'hui ?")
+            }
+            if let next {
+                result.append("Prochaine étape : « \(next.name) »\(at), on y va ?")
+            }
+            if c.todayPlanned == 0 {
+                result.append("Journée libre ! Une petite balade, ça te dit ?")
+            }
+
+        case .energetic:
+            if let streak = c.topStreak, streak.days >= 3 {
+                result.append("« \(streak.name) » en est à \(streak.days) jours 🔥 On l'allonge ?")
+            }
+            if yesterdayPerfect {
+                result.append("Carton plein hier, on remet ça ?")
+            } else if let missed = c.yesterdayMissed.first, c.yesterdayPlanned > 0 {
+                result.append("Avec cette forme, on rattrape « \(missed) » ?")
+            }
+            if let next {
+                result.append("En forme ! On attaque « \(next.name) »\(at) ?")
+            }
+            if c.todayPlanned == 0 {
+                result.append("Rien de prévu ? Et si on faisait un peu de sport ?")
+            }
         }
+
+        if result.isEmpty {
+            result.append(tone == .gentle ? "Je reste avec toi aujourd'hui 🤎" : "On passe une belle journée ensemble ?")
+        }
+        return result
     }
 }
