@@ -25,10 +25,11 @@ struct MaxMoodCard: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(rating == nil ? "Max · \(MaxLines.greeting(at: .now))" : "Max")
                             .font(.caption.weight(.bold)).foregroundStyle(Color.maxBrown)
-                        Text(rating.map { MaxContent.reply(for: $0) } ?? Mood.question)
+                        Text(rating.map { MaxContent.reply(for: $0, habits: habits) } ?? Mood.question)
                             .font(.title3.weight(.medium))
                             .fixedSize(horizontal: false, vertical: true)
                             .id(rating ?? 0)
+                            .textSelection(.enabled)
                             .transition(.opacity)
                     }
                 }

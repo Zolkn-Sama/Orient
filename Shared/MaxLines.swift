@@ -18,49 +18,6 @@ nonisolated enum MaxLines {
         return options[seed(day: day, salt: salt) % options.count]
     }
 
-    // MARK: - Réponse à l'humeur
-
-    /// Répliques supplémentaires par humeur (1 = 😢 … 5 = 😄).
-    static let moodPools: [[String]] = [
-        [
-            "Ce n'est pas grave d'avoir un jour sans. Je reste avec toi. 🤎",
-            "On y va tout doux aujourd'hui : une seule petite chose, et c'est déjà bien.",
-            "Tu veux qu'on respire ensemble ? Inspire… expire… Voilà.",
-            "Un verre d'eau, un peu de lumière, et on verra la suite ensemble.",
-        ],
-        [
-            "Journée un peu molle ? On choisit une habitude facile pour se lancer.",
-            "Pas besoin d'être parfait, juste de commencer. Je compte sur toi !",
-            "Et si on faisait la plus courte de tes activités pour se remettre en route ?",
-            "Je te garde une place au calme, reviens me voir quand tu veux.",
-        ],
-        [
-            "Ça va, c'est déjà une bonne base ! On avance pas à pas.",
-            "Une journée normale, parfaite pour garder le rythme.",
-            "On coche une ou deux habitudes et on verra où ça nous mène ?",
-            "Tranquille mais présent : c'est comme ça qu'on construit une série.",
-        ],
-        [
-            "Super ! Profitons-en pour avancer sur tes habitudes.",
-            "Belle énergie ! Je sens qu'on va remplir la journée.",
-            "Content de te voir comme ça ! On vise la journée parfaite ?",
-            "Ton sourire, c'est mon carburant. Allez, on y va !",
-        ],
-        [
-            "Waouh, quelle forme ! C'est le jour pour battre un record. 🏆",
-            "Tu rayonnes ! On en profite pour tout cocher ?",
-            "Pleine forme ? Alors on bouge, on crée, on avance !",
-            "Je suis tout fier de toi. On garde cette énergie jusqu'au soir !",
-        ],
-    ]
-
-    /// Réplique de Max après le choix de l'humeur. La réplique personnalisée (fichier privé) fait partie du tirage.
-    static func moodReply(rating: Int, day: Date, custom: String?) -> String {
-        var pool = moodPools[Mood.clamp(rating) - 1]
-        if let custom, !custom.isEmpty { pool.insert(custom, at: 0) }
-        return pick(pool, day: day, salt: "mood\(rating)")
-    }
-
     // MARK: - Rappels
 
     /// Titre et texte d'une notification de rappel, écrits par Max.

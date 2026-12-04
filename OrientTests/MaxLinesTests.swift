@@ -3,19 +3,6 @@ import XCTest
 final class MaxLinesTests: XCTestCase {
     private let day = Date(timeIntervalSince1970: 1_796_000_000)
 
-    func testReplyIsStableForTheDay() {
-        let first = MaxLines.moodReply(rating: 2, day: day, custom: nil)
-        XCTAssertEqual(first, MaxLines.moodReply(rating: 2, day: day, custom: nil))
-        XCTAssertTrue(MaxLines.moodPools[1].contains(first))
-    }
-
-    func testCustomReplyIsPartOfThePool() {
-        let days = (0..<40).map { day.addingTimeInterval(Double($0) * 86_400) }
-        let replies = Set(days.map { MaxLines.moodReply(rating: 5, day: $0, custom: "Réplique perso") })
-        XCTAssertTrue(replies.contains("Réplique perso"))
-        XCTAssertGreaterThan(replies.count, 2, "Max doit varier ses répliques d'un jour à l'autre")
-    }
-
     func testReminderMentionsHabitTimeAndStreak() {
         let text = MaxLines.reminder(habit: "Lire", time: "21:00", streak: 6, mood: 3, day: day)
         XCTAssertEqual(text.title, "Max · Lire")

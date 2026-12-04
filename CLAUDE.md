@@ -170,7 +170,7 @@ Toutes les propriétés SwiftData ont une **valeur par défaut** (compatibilité
 ### 6.7 Max et dossiers (v4)
 
 - **Max** (`Shared/MaxLines.swift`) écrit toutes ses répliques. Le tirage est stable sur la journée (graine jour + contexte) et le ton suit l'humeur du jour : doux pour 😢/😟, énergique pour 🙂/😄.
-  - Réponse à l'humeur : plusieurs répliques par humeur ; la ligne du fichier privé `RépliqueMax.txt` fait partie du tirage.
+  - **Réponse à l'humeur** (`Shared/MaxMoodReply.swift`, contexte construit par `MaxContent.moodContext`) : ouverture selon l'humeur (la ligne du fichier privé `RépliqueMax.txt` fait partie du tirage) + **retour sur la veille** (x/y, habitudes faites ou manquées, gel utilisé) + **programme du jour** (habitude la plus facile si l'humeur est basse, prochaine habitude et son heure, meilleure série si elle est haute). La phrase du jour se met à jour au fil des validations.
   - **Rappels** : les notifications sont écrites par Max (« Max · <habitude> ») avec l'heure choisie, la série en cours et un ton adapté à l'humeur. Un changement d'humeur reprogramme les rappels du jour.
   - Dans l'app, `MaxReminderLine` annonce le prochain rappel de la personne (« Dans 25 min : Lire »), un rappel passé, ou félicite quand tout est fait.
   - Commentaires de statistiques : bilan de la semaine (taux, écart, jours parfaits, humeur), tableau de bord (niveau, séries, 30 j, humeur), fiche d'habitude (gel ce soir, record, prochaine médaille).
