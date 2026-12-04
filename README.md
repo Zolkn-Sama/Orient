@@ -7,15 +7,10 @@ App de suivi d'habitudes pour **Mac, iPhone et iPad**, avec Max, un ourson qui t
 - Check d'humeur avec Max, vues Aujourd'hui, Semaine et Tableau de bord
 - Widgets interactifs (bureau, écran d'accueil, écran verrouillé de l'iPhone), barre des menus sur Mac
 
-## Télécharger (Mac)
+## Installer
 
-1. Va dans **[Releases](../../releases)** et télécharge le dernier `Orient-….dmg`.
-2. Ouvre le DMG et glisse **Orient** dans **Applications**.
-3. Premier lancement : si macOS bloque l'ouverture, va dans **Réglages Système → Confidentialité et sécurité** et clique sur **Ouvrir quand même**.
-
-> L'app est signée avec un certificat de développement : elle ne s'ouvre que sur les Mac enregistrés
-> dans l'équipe de développement. Une distribution à tout le monde demande un certificat
-> *Developer ID* et la notarisation Apple (Apple Developer Program).
+Orient se compile depuis les sources (pas de version téléchargeable signée pour tout le monde :
+cela demanderait un certificat *Developer ID* et la notarisation Apple).
 
 ## Compiler depuis les sources
 
@@ -25,12 +20,19 @@ Prérequis : Xcode 26, un compte Apple configuré dans Xcode (Réglages → Comp
 ./scripts/install.sh               # compile et installe dans /Applications (+ widgets)
 ./scripts/install-ios.sh           # compile et installe sur l'iPhone appairé
 ./scripts/setup-auto-update.sh     # réinstalle automatiquement à chaque push sur main
-./scripts/release.sh               # crée le DMG et le publie dans une Release GitHub
+./scripts/release.sh --dmg-only    # crée un DMG dans dist/ (ne s'ouvre que sur les Mac de ton équipe)
 ```
 
 Les poses et répliques de Max sont dans `Orient/Max/`. Elles sont générées par
 `./scripts/prepare-max.sh --force` à partir de la planche `RelaxMax.png` et de `RépliqueMax.txt`
 (non versionnées) placées à la racine.
+
+### Utiliser ta propre équipe de signature
+
+Le projet est configuré pour l'équipe de l'auteur. Pour compiler avec ton compte, ouvre
+`Orient.xcodeproj`, puis dans **Signing & Capabilities** choisis ta **Team** pour les cibles
+`Orient` et `OrientWidgetExtension`, et remplace l'App Group `group.Zolkn-sama.Orient`
+(dans `Config/*.entitlements` et `Shared/SharedStore.swift`) par un identifiant à toi.
 
 ## Installer sur un autre Mac (compte Apple gratuit)
 
@@ -48,3 +50,7 @@ Sur le Mac à équiper, une seule fois :
 
 Orient s'installe dans `/Applications` en quelques minutes, puis se met à jour tout seul à chaque
 push et se renouvelle chaque semaine (le profil gratuit expire au bout de 7 jours).
+
+## Licence
+
+[MIT](LICENSE)
