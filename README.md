@@ -51,7 +51,37 @@ Sur le Mac à équiper, une seule fois :
 Orient s'installe dans `/Applications` en quelques minutes, puis se met à jour tout seul à chaque
 push et se renouvelle chaque semaine (le profil gratuit expire au bout de 7 jours).
 
-## Installer sur iPhone (compte Apple gratuit)
+## Installer sur iPhone sans Mac ni licence (SideStore / AltStore)
+
+Chaque push sur `main` construit automatiquement l'app iPhone (`Orient.ipa`, non signée) et la publie
+dans les [Releases](../../releases) avec une **source** SideStore / AltStore. Ces apps gratuites installent
+Orient avec **ton propre identifiant Apple gratuit** et la **renouvellent toutes seules tous les 7 jours**.
+
+Source à ajouter :
+
+```
+https://github.com/Zolkn-Sama/Orient/releases/latest/download/altstore-source.json
+```
+
+**Option A : SideStore** (aucun ordinateur nécessaire après l'installation)
+1. Installe SideStore en suivant le guide officiel : <https://docs.sidestore.io> (une seule fois,
+   avec un ordinateur, pour créer le fichier d'appairage).
+2. Dans SideStore : **Sources** → **+** → colle l'adresse ci-dessus → installe **Orient**.
+3. SideStore renouvelle Orient en Wi-Fi, directement depuis l'iPhone, et propose les mises à jour.
+
+**Option B : AltStore** (renouvellement via le Mac)
+1. Installe **AltServer** sur le Mac : <https://altstore.io>, puis AltStore sur l'iPhone depuis AltServer.
+2. Dans AltStore : **Sources** → **+** → colle l'adresse ci-dessus → installe **Orient**.
+3. Tant qu'AltServer tourne sur le Mac et que l'iPhone est sur le même Wi-Fi, les apps sont renouvelées
+   automatiquement.
+
+Ensuite : autorise les notifications, puis ajoute les widgets (écran d'accueil : appui long → Modifier →
+Ajouter des widgets → Orient ; écran verrouillé : appui long → Personnaliser).
+
+Limites du compte Apple gratuit : 3 apps installées de cette façon (SideStore/AltStore compte pour une),
+et pas de synchronisation iCloud avec le Mac.
+
+## Installer sur iPhone avec Xcode (compte Apple gratuit)
 
 Prérequis : un Mac avec Xcode configuré (voir plus haut) et un iPhone sous iOS 17 ou plus récent.
 

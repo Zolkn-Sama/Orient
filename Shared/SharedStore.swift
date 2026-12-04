@@ -3,8 +3,27 @@ import SwiftData
 
 /// Point d'accès unique au stockage partagé entre l'app et le widget.
 nonisolated enum SharedStore {
-    /// Identifiant d'App Group — doit correspondre aux entitlements des deux cibles.
-    static let appGroup = "group.Zolkn-sama.Orient"
+    /// Identifiant d'App Group défini dans les entitlements des deux cibles.
+    static let defaultAppGroup = "group.Zolkn-sama.Orient"
+
+    /// App Group réellement utilisé. SideStore / AltStore réinstallent l'app avec le compte Apple de la
+    /// personne et renomment l'App Group ; ils indiquent le nouveau nom dans la clé `ALTAppGroups`
+    /// de l'Info.plist (de l'app, et parfois seulement de l'app parente pour le widget).
+    static let appGroup: String = {
+        if let group = altStoreGroup(in: Bundle.main) { return group }
+        // Extension (widget) : Orient.app/PlugIns/OrientWidgetExtension.appex → Orient.app
+        let parent = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
+        if Bundle.main.bundleURL.pathExtension == "appex", let app = Bundle(url: parent),
+           let group = altStoreGroup(in: app) {
+            return group
+        }
+        return defaultAppGroup
+    }()
+
+    private static func altStoreGroup(in bundle: Bundle) -> String? {
+        let groups = bundle.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []
+        return groups.first { $0.localizedCaseInsensitiveContains("Orient") } ?? groups.first
+    }
 
     /// Notification Darwin postée quand un autre processus (widget) modifie les données.
     static let externalChangeNotification = "Zolkn-sama.Orient.habitsDidChange"

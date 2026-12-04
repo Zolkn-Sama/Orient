@@ -46,6 +46,8 @@ ln -s /Applications "$WORK/stage/Applications"
 hdiutil create -quiet -volname "Orient $VERSION" -srcfolder "$WORK/stage" -ov -format UDZO "dist/$NAME.dmg"
 IDENTITY="$(security find-identity -v -p codesigning | awk -F'"' '/Apple Development|Developer ID Application/ {print $2; exit}')"
 [[ -n "$IDENTITY" ]] && codesign --sign "$IDENTITY" --timestamp=none "dist/$NAME.dmg"
+# La compilation a enregistré une copie temporaire d'Orient : on la retire (sinon widgets vides).
+"$ROOT/scripts/clean-launchservices.sh"
 echo "✓ dist/$NAME.dmg ($(du -h "dist/$NAME.dmg" | cut -f1))"
 
 [[ $DMG_ONLY == 1 ]] && exit 0

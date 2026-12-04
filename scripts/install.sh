@@ -30,23 +30,15 @@ echo "▸ Installation dans /Applications…"
 pkill -x Orient 2>/dev/null || true
 rm -rf /Applications/Orient.app
 ditto "$APP" /Applications/Orient.app
-rm -rf "$BUILD_DIR"
+rm -rf "$BUILD_DIR"   # sa trace dans LaunchServices est retirée juste après
 
-echo "▸ Nettoyage des anciennes copies (DerivedData)…"
-for old in ~/Library/Developer/Xcode/DerivedData/Orient-*/Build/Products/*/Orient.app(N); do
-  pluginkit -r "$old/Contents/PlugIns/OrientWidgetExtension.appex" 2>/dev/null || true
-  "$LSREGISTER" -u "$old" 2>/dev/null || true
-done
-
-echo "▸ Enregistrement du widget…"
-"$LSREGISTER" -f -R /Applications/Orient.app
-pluginkit -a /Applications/Orient.app/Contents/PlugIns/OrientWidgetExtension.appex
-pluginkit -e use -i Zolkn-sama.Orient.OrientWidget
+echo "▸ Enregistrement de l'app et du widget…"
+# Supprime les copies temporaires enregistrées par la compilation (sinon les widgets restent vides).
+./scripts/clean-launchservices.sh
 
 if [[ "${ORIENT_QUIET:-0}" == "1" ]]; then
   [[ $WAS_RUNNING == 1 ]] && open -g /Applications/Orient.app
 else
-  killall NotificationCenter 2>/dev/null || true
   open /Applications/Orient.app
 fi
 echo "✓ Orient build $BUILD_NUMBER ($COMMIT) installé."

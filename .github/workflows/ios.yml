@@ -1,0 +1,69 @@
+# Construit l'app iPhone (IPA non signée, aucune donnée personnelle) à chaque push sur main
+# et la publie avec une source SideStore / AltStore : l'iPhone se met à jour tout seul.
+name: iPhone (IPA)
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "LICENSE"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-release
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Choisir Xcode 26
+        run: |
+          XCODE="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Compiler pour iPhone (sans signature)
+        run: |
+          BUILD="$(git rev-list --count HEAD)"
+          echo "BUILD=$BUILD" >> "$GITHUB_ENV"
+          xcodebuild -project Orient.xcodeproj -scheme Orient -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+            CURRENT_PROJECT_VERSION="$BUILD" build | tail -20
+
+      - name: Signature ad hoc avec les entitlements (lus par SideStore / AltStore)
+        run: |
+          APP=build/Build/Products/Release-iphoneos/Orient.app
+          codesign -f -s - --entitlements Config/OrientWidget-iOS.entitlements "$APP/PlugIns/OrientWidgetExtension.appex"
+          codesign -f -s - --entitlements Config/Orient-iOS.entitlements "$APP"
+          mkdir Payload && cp -R "$APP" Payload/
+          zip -qry Orient.ipa Payload
+          VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Info.plist")"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          ls -lh Orient.ipa
+
+      - name: Publier la Release et la source SideStore / AltStore
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$VERSION-build$BUILD"
+          URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/Orient.ipa"
+          NOTES="$(git log -1 --pretty=%s)"
+          python3 scripts/altstore-source.py Orient.ipa "$VERSION" "$BUILD" "$URL" "$NOTES" > altstore-source.json
+          gh release delete "$TAG" --cleanup-tag -y 2>/dev/null || true
+          gh release create "$TAG" Orient.ipa altstore-source.json --target "$GITHUB_SHA" --latest \
+            --title "Orient $VERSION (build $BUILD)" \
+            --notes "$NOTES
+
+          **iPhone** : ajoute la source \`https://github.com/$GITHUB_REPOSITORY/releases/latest/download/altstore-source.json\` dans SideStore ou AltStore (voir le README)."
+          # Ne garder que les 5 dernières versions.
+          gh release list --limit 100 --json tagName -q '.[].tagName' | tail -n +6 | while read -r old; do
+            gh release delete "$old" --cleanup-tag -y
+          done

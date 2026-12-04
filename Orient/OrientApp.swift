@@ -29,6 +29,7 @@ struct OrientApp: App {
                 }
                 #endif
                 .task {
+                    WidgetRefresher.reloadAll()
                     await model.requestAuthorizationIfNeeded()
                     ReminderScheduler.reschedule(habits: model.allHabits())
                 }
@@ -67,6 +68,7 @@ struct OrientApp: App {
     private func didBecomeActive() {
         model.reloadIfExternallyChanged()
         ReminderScheduler.reschedule(habits: model.allHabits())
+        WidgetRefresher.reloadAll()
         Task { await model.refreshAuthorizationStatus() }
     }
 }
