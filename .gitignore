@@ -26,3 +26,6 @@ Orient/Max/
 *.dSYM.zip
 *.dSYM
 Thumbs.db
+
+# Paquets de distribution (scripts/release.sh)
+dist/
