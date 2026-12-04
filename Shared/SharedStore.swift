@@ -35,6 +35,7 @@ nonisolated enum SharedStore {
         let schema = Schema([Habit.self, MoodEntry.self, HabitFolder.self, SyncTombstone.self])
         if let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup) {
             let url = groupURL.appending(path: "Habits.store")
+            backupBeforeNewVersion(store: url, in: groupURL)
             do {
                 return try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
             } catch {
@@ -47,6 +48,40 @@ nonisolated enum SharedStore {
             print("Orient — store local indisponible : \(error)")
         }
         return try! ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+    }
+
+    /// Sauvegarde la base avant sa première ouverture par une nouvelle version de l'app
+    /// (une nouvelle version peut faire évoluer le format de la base). Garde les 10 dernières.
+    private static func backupBeforeNewVersion(store: URL, in folder: URL) {
+        let fileManager = FileManager.default
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
+        let marker = folder.appending(path: "last-opened-build")
+        let lastBuild = try? String(contentsOf: marker, encoding: .utf8)
+        guard lastBuild != build, fileManager.fileExists(atPath: store.path) else {
+            try? build.write(to: marker, atomically: true, encoding: .utf8)
+            return
+        }
+
+        let backups = folder.appending(path: "Backups")
+        let stamp = ISO8601DateFormatter().string(from: .now).replacingOccurrences(of: ":", with: "-")
+        let destination = backups.appending(path: "\(stamp)-avant-build-\(build)")
+        do {
+            try fileManager.createDirectory(at: destination, withIntermediateDirectories: true)
+            for suffix in ["", "-wal", "-shm"] {
+                let source = URL(fileURLWithPath: store.path + suffix)
+                if fileManager.fileExists(atPath: source.path) {
+                    try fileManager.copyItem(at: source, to: destination.appending(path: source.lastPathComponent))
+                }
+            }
+            try build.write(to: marker, atomically: true, encoding: .utf8)
+        } catch {
+            print("Orient — sauvegarde impossible : \(error)")
+        }
+
+        let all = (try? fileManager.contentsOfDirectory(at: backups, includingPropertiesForKeys: nil)) ?? []
+        for old in all.sorted(by: { $0.lastPathComponent > $1.lastPathComponent }).dropFirst(10) {
+            try? fileManager.removeItem(at: old)
+        }
     }
 
     private static let lastChangeKey = "lastExternalChange"

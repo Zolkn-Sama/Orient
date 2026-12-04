@@ -28,6 +28,8 @@ pgrep -x Orient >/dev/null && WAS_RUNNING=1
 
 echo "▸ Installation dans /Applications…"
 pkill -x Orient 2>/dev/null || true
+# Le widget de l'ancienne version ne doit pas ouvrir la base pendant que la nouvelle la met à jour.
+pkill -f OrientWidgetExtension 2>/dev/null || true
 rm -rf /Applications/Orient.app
 ditto "$APP" /Applications/Orient.app
 rm -rf "$BUILD_DIR"   # sa trace dans LaunchServices est retirée juste après
