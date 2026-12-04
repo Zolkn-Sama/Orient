@@ -51,6 +51,38 @@ Sur le Mac à équiper, une seule fois :
 Orient s'installe dans `/Applications` en quelques minutes, puis se met à jour tout seul à chaque
 push et se renouvelle chaque semaine (le profil gratuit expire au bout de 7 jours).
 
+## Installer sur iPhone (compte Apple gratuit)
+
+Prérequis : un Mac avec Xcode configuré (voir plus haut) et un iPhone sous iOS 17 ou plus récent.
+
+1. **Plateforme iOS dans Xcode** (environ 8 Go, une seule fois) : Xcode → Réglages → **Components** → iOS,
+   ou dans le Terminal : `xcodebuild -downloadPlatform iOS`.
+2. **Brancher l'iPhone** au Mac en câble, le déverrouiller et toucher **Faire confiance**.
+3. **Mode développeur** sur l'iPhone : Réglages → Confidentialité et sécurité → **Mode développeur** →
+   activer, puis redémarrer et confirmer. L'option n'apparaît qu'après avoir branché l'iPhone à Xcode.
+4. Dans Xcode → Window → **Devices and Simulators**, attendre que l'iPhone soit prêt, puis cocher
+   **Connect via network** pour pouvoir le mettre à jour en Wi-Fi, sans câble.
+5. Installer Orient :
+   ```sh
+   ./scripts/install-ios.sh
+   ```
+   (ou dans Xcode : choisir la cible **Orient** et ton iPhone en haut de la fenêtre, puis ⌘R).
+6. **Premier lancement** : sur l'iPhone, Réglages → Général → **VPN et gestion de l'appareil** →
+   ton compte « Apple Development » → **Faire confiance**. Ensuite, autorise les notifications.
+7. **Widgets** :
+   - écran d'accueil : appui long → **Modifier** → **Ajouter des widgets** → Orient ;
+   - écran verrouillé : appui long sur l'écran verrouillé → **Personnaliser** → zone des widgets → Orient
+     (la prochaine habitude se valide d'un tap, sans déverrouiller).
+
+À savoir avec un compte gratuit :
+
+- l'app installée **expire au bout de 7 jours**. Si la mise à jour automatique est active
+  (`./scripts/setup-auto-update.sh`), elle réinstalle l'app chaque semaine et après chaque push,
+  tant que l'iPhone est sur le même Wi-Fi que le Mac allumé ; sinon, relance `./scripts/install-ios.sh` ;
+- un compte gratuit est limité à 3 apps installées de cette façon par appareil ;
+- les données de l'iPhone et du Mac ne sont **pas synchronisées** (la synchro iCloud demande
+  l'Apple Developer Program payant).
+
 ## Licence
 
 [MIT](LICENSE)
