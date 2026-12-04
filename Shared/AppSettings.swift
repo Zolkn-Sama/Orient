@@ -25,6 +25,9 @@ nonisolated enum AppSettings {
         static let celebrate = "celebrate"
         static let accentHex = "accentHex"
         static let sortByTime = "sortByTime"
+        static let sortMode = "sortMode"
+        static let groupByFolder = "groupByFolder"
+        static let maxEnabled = "maxEnabled"
     }
 
     static var defaults: UserDefaults {

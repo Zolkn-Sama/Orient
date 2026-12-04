@@ -5,7 +5,10 @@ import SwiftUI
 /// Vue d'ensemble : niveau, indicateurs clés, tendances et séries.
 struct DashboardView: View {
     @Environment(SheetRouter.self) private var router
-    @Query(sort: [SortDescriptor(\Habit.sortOrder), SortDescriptor(\Habit.createdAt)]) private var habits: [Habit]
+    @Environment(AppModel.self) private var model
+    @Query(sort: [SortDescriptor(\Habit.sortOrder), SortDescriptor(\Habit.createdAt)]) private var allHabits: [Habit]
+
+    private var habits: [Habit] { allHabits.filter(model.matchesFilter) }
     @Query(sort: \MoodEntry.day) private var moods: [MoodEntry]
     @AppStorage(AppSettings.Key.accentHex, store: AppSettings.defaults) private var accentHex = "#34C759"
     @AppStorage(AppSettings.Key.firstWeekday, store: AppSettings.defaults) private var firstWeekday = 2
@@ -26,6 +29,17 @@ struct DashboardView: View {
             } else {
                 VStack(alignment: .leading, spacing: 16) {
                     LevelCard(progress: stats.progress)
+
+                    MaxSays(
+                        pose: MaxLines.pose(forRate: stats.rate30),
+                        text: MaxLines.dashboardComment(
+                            progress: stats.progress,
+                            bestStreak: stats.streaks.first?.current ?? 0,
+                            rate30: stats.rate30,
+                            moodAverage: moodAverage(now: now)
+                        ),
+                        title: "Max commente tes statistiques"
+                    )
 
                     HStack(spacing: 12) {
                         KPITile(title: "Réussite cette semaine", value: stats.weekRate.percentText,
@@ -119,6 +133,12 @@ struct DashboardView: View {
         }
         .chartXSelection(value: $selectedDay)
         .frame(height: 180)
+    }
+
+    private func moodAverage(now: Date) -> Double? {
+        let start = Calendar.current.date(byAdding: .day, value: -13, to: Calendar.current.startOfDay(for: now)) ?? now
+        let recent = moods.filter { $0.day >= start }
+        return recent.isEmpty ? nil : Double(recent.map(\.rating).reduce(0, +)) / Double(recent.count)
     }
 
     private func moodChart(now: Date) -> some View {
@@ -343,6 +363,7 @@ private struct DashboardStats {
     let perfectStreak: Int
     let totalCompletions: Int
     let bestStreak: Int
+    let rate30: Double?
 
     init(habits: [Habit], now: Date, firstWeekday: Int) {
         var calendar = Calendar.current
@@ -363,6 +384,9 @@ private struct DashboardStats {
         }
 
         daily = (0..<30).reversed().compactMap { calendar.date(byAdding: .day, value: -$0, to: today) }.map(point)
+        let past = daily.filter { $0.day < today || $0.done == $0.planned }
+        let planned30 = past.reduce(0) { $0 + $1.planned }
+        rate30 = planned30 == 0 ? nil : Double(past.reduce(0) { $0 + $1.done }) / Double(planned30)
 
         perHabit = habits.map { habit in
             let days = (0..<30).compactMap { calendar.date(byAdding: .day, value: -$0, to: today) }

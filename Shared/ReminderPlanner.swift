@@ -9,6 +9,10 @@ nonisolated struct ReminderPlan: Sendable {
     var remindersEnabled: Bool
     var completions: [Date]
     var dailyTarget: Int = 1
+    /// Série en cours, pour que Max en parle dans le rappel.
+    var streak: Int = 0
+    /// Humeur donnée à Max aujourd'hui (ton des rappels du jour).
+    var moodToday: Int?
 }
 
 nonisolated struct ReminderSlot: Equatable, Sendable {
@@ -17,6 +21,10 @@ nonisolated struct ReminderSlot: Equatable, Sendable {
     var habitName: String
     var date: Date
     var components: DateComponents
+    var timeLabel: String = ""
+    var streak: Int = 0
+    var isToday: Bool = false
+    var moodToday: Int?
 }
 
 /// Génère les créneaux ponctuels des prochains jours. Pure et déterministe.
@@ -49,7 +57,11 @@ nonisolated enum ReminderPlanner {
                         habitID: plan.habitID,
                         habitName: plan.name,
                         date: date,
-                        components: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+                        components: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date),
+                        timeLabel: time.label,
+                        streak: plan.streak,
+                        isToday: offset == 0,
+                        moodToday: offset == 0 ? plan.moodToday : nil
                     ))
                 }
             }

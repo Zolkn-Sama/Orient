@@ -120,6 +120,47 @@ final class AppModel {
         } catch {
             print("Échec de la sauvegarde de l'humeur : \(error)")
         }
+        // Les rappels du jour reprennent le ton adapté à l'humeur.
+        ReminderScheduler.reschedule(habits: allHabits())
+        WidgetRefresher.reloadAll()
+    }
+
+    // MARK: - Dossiers
+
+    func folders() -> [HabitFolder] {
+        (try? context.fetch(FetchDescriptor<HabitFolder>(sortBy: [SortDescriptor(\.sortOrder), SortDescriptor(\.createdAt)]))) ?? []
+    }
+
+    @discardableResult
+    func createFolder(name: String, symbol: String = "folder", colorHex: String = "#B0875F") -> HabitFolder {
+        let folder = HabitFolder(name: name, symbol: symbol, colorHex: colorHex,
+                                 sortOrder: (folders().map(\.sortOrder).max() ?? -1) + 1)
+        context.insert(folder)
+        try? context.save()
+        return folder
+    }
+
+    /// Supprime le dossier ; ses habitudes passent dans « Sans dossier ».
+    func deleteFolder(_ folder: HabitFolder) {
+        let id = folder.id
+        for habit in allHabits() where habit.folderID == id {
+            habit.folderID = nil
+        }
+        if folderFilter == id { folderFilter = nil }
+        context.delete(folder)
+        commit()
+    }
+
+    func move(_ habit: Habit, to folder: HabitFolder?) {
+        habit.folderID = folder?.id
+        commit()
+    }
+
+    /// Dossier affiché (nil = tous) ; appliqué aux pages Aujourd'hui, Semaine et Tableau de bord.
+    var folderFilter: UUID?
+
+    func matchesFilter(_ habit: Habit) -> Bool {
+        folderFilter == nil || habit.folderID == folderFilter
     }
 
     func insert(_ habit: Habit) {

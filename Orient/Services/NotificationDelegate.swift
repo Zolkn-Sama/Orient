@@ -23,7 +23,7 @@ nonisolated final class NotificationDelegate: NSObject, UNUserNotificationCenter
         case ReminderScheduler.doneAction:
             await AppModel.shared.markDone(habitID: habitID)
         case ReminderScheduler.snoozeAction:
-            await ReminderScheduler.snooze(habitID: habitID, habitName: content.title)
+            await ReminderScheduler.snooze(habitID: habitID, habitName: content.userInfo["habitName"] as? String ?? content.title)
         default:
             break // Clic sur la notification : macOS ouvre l'app.
         }

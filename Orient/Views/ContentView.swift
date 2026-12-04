@@ -13,10 +13,13 @@ struct ContentView: View {
         @Bindable var model = model
         NavigationSplitView {
             List(selection: $model.section) {
-                ForEach(AppSection.allCases) { section in
-                    Label(section.title, systemImage: section.symbol)
-                        .tag(section)
+                Section {
+                    ForEach(AppSection.allCases) { section in
+                        Label(section.title, systemImage: section.symbol)
+                            .tag(section)
+                    }
                 }
+                FolderSidebarSection()
             }
             .navigationSplitViewColumnWidth(min: 170, ideal: 190)
             .safeAreaInset(edge: .bottom) {
@@ -32,6 +35,7 @@ struct ContentView: View {
                 }
             }
             .navigationTitle(model.section.title)
+            .navigationSubtitle(activeFolderName.map { "Dossier : \($0)" } ?? "")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
@@ -54,6 +58,9 @@ struct ContentView: View {
         .sheet(item: $router.editorTarget) { target in
             HabitEditorView(habit: target.habit)
         }
+        .sheet(item: $router.folderTarget) { target in
+            FolderEditorView(folder: target.folder)
+        }
         .sheet(item: $router.detailHabit) { habit in
             HabitDetailView(habit: habit) {
                 router.detailHabit = nil
@@ -69,6 +76,13 @@ struct ContentView: View {
                 withAnimation { showCelebration = false }
             }
         }
+    }
+}
+
+extension ContentView {
+    fileprivate var activeFolderName: String? {
+        guard let id = model.folderFilter else { return nil }
+        return model.folders().first { $0.id == id }?.name
     }
 }
 

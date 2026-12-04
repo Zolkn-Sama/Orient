@@ -18,6 +18,17 @@ struct HabitDetailView: View {
         VStack(alignment: .leading, spacing: 18) {
             header(color: color)
 
+            MaxSays(
+                pose: info.current >= 3 ? "max-relax" : (HabitSchedule.todayRisk(info: info, isScheduledToday: habit.isScheduled(on: now), isDoneToday: habit.isDone(on: now)) == .none ? "max-hello" : "max-worried"),
+                text: MaxLines.habitComment(
+                    name: habit.name,
+                    info: info,
+                    rate30: rate30(now: now),
+                    risk: HabitSchedule.todayRisk(info: info, isScheduledToday: habit.isScheduled(on: now), isDoneToday: habit.isDone(on: now))
+                ),
+                avatarSize: 60
+            )
+
             Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 12) {
                 GridRow {
                     StatView(value: "\(info.current)", label: "série actuelle", symbol: "flame.fill", color: .orange)
@@ -121,6 +132,11 @@ struct HabitDetailView: View {
         return Set(habit.completions.map { calendar.startOfDay(for: $0) })
             .filter { habit.isDone(on: $0) }
             .count
+    }
+
+    private func rate30(now: Date) -> Double? {
+        let text = rateText(days: 30, now: now)
+        return Double(text.replacingOccurrences(of: " %", with: "")).map { $0 / 100 }
     }
 
     private func rateText(days: Int, now: Date) -> String {

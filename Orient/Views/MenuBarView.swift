@@ -6,6 +6,7 @@ struct MenuBarView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openWindow) private var openWindow
     @Query private var habits: [Habit]
+    @Query(sort: \MoodEntry.day, order: .reverse) private var moods: [MoodEntry]
 
     var body: some View {
         let now = Date.now
@@ -13,7 +14,21 @@ struct MenuBarView: View {
         let done = todays.filter { $0.isDone(on: now) }.count
         let progress = Progression.compute(records: habits.map(\.record), asOf: now, rules: AppSettings.freezeRules)
 
+        let mood = moods.first { Calendar.current.isDateInToday($0.day) }?.rating
+
         VStack(alignment: .leading, spacing: 10) {
+            if let line = MaxReminderLine.make(habits: habits, mood: mood) {
+                HStack(spacing: 10) {
+                    MaxAvatar(pose: Mood.pose(mood), size: 44)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Max").font(.caption.weight(.bold)).foregroundStyle(Color.maxBrown)
+                        Text(line).font(.caption).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(8)
+                .background(Color.maxCream.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
+            }
+
             HStack {
                 Text("Aujourd'hui").font(.headline)
                 Spacer()

@@ -20,11 +20,13 @@ private struct GeneralSettings: View {
     @AppStorage(AppSettings.Key.showUnscheduled, store: AppSettings.defaults) private var showUnscheduled = true
     @AppStorage(AppSettings.Key.celebrate, store: AppSettings.defaults) private var celebrate = true
     @AppStorage(AppSettings.Key.accentHex, store: AppSettings.defaults) private var accentHex = "#34C759"
-    @AppStorage(AppSettings.Key.sortByTime, store: AppSettings.defaults) private var sortByTime = true
+    @AppStorage(AppSettings.Key.maxEnabled, store: AppSettings.defaults) private var maxEnabled = true
+    @AppStorage(AppSettings.Key.groupByFolder, store: AppSettings.defaults) private var groupByFolder = true
 
     var body: some View {
         Form {
-            Toggle("Trier les habitudes du jour par l'heure la plus proche", isOn: $sortByTime)
+            Toggle("Afficher les commentaires de Max sur les pages", isOn: $maxEnabled)
+            Toggle("Grouper les habitudes du jour par dossier", isOn: $groupByFolder)
             Picker("Premier jour de la semaine", selection: $firstWeekday) {
                 Text("Lundi").tag(2)
                 Text("Dimanche").tag(1)

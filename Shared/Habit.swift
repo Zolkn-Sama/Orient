@@ -29,6 +29,8 @@ final class Habit {
     var note: String = ""
     /// Ordre manuel dans la liste.
     var sortOrder: Int = 0
+    /// Dossier de rangement (nil = « Sans dossier »).
+    var folderID: UUID?
 
     init(
         name: String,

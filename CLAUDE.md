@@ -167,6 +167,17 @@ Toutes les propriétés SwiftData ont une **valeur par défaut** (compatibilité
 - **Accès rapide** : `MenuBarExtra` (barre des menus), widget « Progression » (small), contrôle « Prochaine habitude » (`NextHabitControl`, Centre de contrôle, macOS 26+). macOS n'accepte pas de widgets tiers sur l'écran verrouillé ; seules les notifications de rappel (avec « Fait ✓ ») y apparaissent.
 - **Widget timeline** : une entrée toutes les 30 min jusqu'à minuit, pour que l'ordre et les statuts suivent l'heure.
 
+### 6.7 Max et dossiers (v4)
+
+- **Max** (`Shared/MaxLines.swift`) écrit toutes ses répliques. Le tirage est stable sur la journée (graine jour + contexte) et le ton suit l'humeur du jour : doux pour 😢/😟, énergique pour 🙂/😄.
+  - Réponse à l'humeur : plusieurs répliques par humeur ; la ligne du fichier privé `RépliqueMax.txt` fait partie du tirage.
+  - **Rappels** : les notifications sont écrites par Max (« Max · <habitude> ») avec l'heure choisie, la série en cours et un ton adapté à l'humeur. Un changement d'humeur reprogramme les rappels du jour.
+  - Dans l'app, `MaxReminderLine` annonce le prochain rappel de la personne (« Dans 25 min : Lire »), un rappel passé, ou félicite quand tout est fait.
+  - Commentaires de statistiques : bilan de la semaine (taux, écart, jours parfaits, humeur), tableau de bord (niveau, séries, 30 j, humeur), fiche d'habitude (gel ce soir, record, prochaine médaille).
+  - `MaxSays` (avatar + bulle) sur Semaine, Tableau de bord, fiche d'habitude et barre des menus ; option dans Réglages.
+- **Dossiers** (`HabitFolder`, `Habit.folderID`) : section « Dossiers » de la barre latérale (clic = filtre appliqué aux pages Aujourd'hui, Semaine et Tableau de bord ; clic droit = modifier/supprimer), choix dans l'éditeur, clic droit sur une habitude → « Déplacer vers ». Supprimer un dossier ne supprime pas ses habitudes.
+- **Tri** (`HabitSortMode`) : heure la plus proche, manuel (glisser-déposer), nom, plus longue série ; option « Grouper par dossier ».
+
 ### 6.6 Distribution et mises à jour
 
 - Dépôt : `git@github.com:Zolkn-Sama/Orient.git` (privé), branche `main`.

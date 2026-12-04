@@ -25,6 +25,8 @@ enum ReminderScheduler {
     }
 
     static func reschedule(habits: [Habit], now: Date = .now) {
+        let mood = AppModel.shared.mood(on: now)?.rating
+        let rules = AppSettings.freezeRules
         let plans = habits.map {
             ReminderPlan(
                 habitID: $0.id,
@@ -33,7 +35,9 @@ enum ReminderScheduler {
                 reminderTimes: $0.reminderTimes,
                 remindersEnabled: $0.remindersEnabled,
                 completions: $0.completions,
-                dailyTarget: $0.target
+                dailyTarget: $0.target,
+                streak: $0.streakInfo(asOf: now, rules: rules).current,
+                moodToday: mood
             )
         }
         let previous = currentTask
@@ -53,7 +57,11 @@ enum ReminderScheduler {
 
         let slots = ReminderPlanner.slots(for: plans, now: now, limit: ReminderPlanner.maxPending - snoozes.count)
         for slot in slots {
-            let content = makeContent(habitID: slot.habitID, habitName: slot.habitName)
+            let text = MaxLines.reminder(
+                habit: slot.habitName, time: slot.timeLabel, streak: slot.streak,
+                mood: slot.moodToday, day: slot.date
+            )
+            let content = makeContent(habitID: slot.habitID, habitName: slot.habitName, title: text.title, body: text.body)
             let trigger = UNCalendarNotificationTrigger(dateMatching: slot.components, repeats: false)
             let request = UNNotificationRequest(identifier: slot.identifier, content: content, trigger: trigger)
             do {
@@ -68,20 +76,23 @@ enum ReminderScheduler {
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: snoozeDelay, repeats: false)
         let request = UNNotificationRequest(
             identifier: ReminderIdentifier.snooze(habitID: habitID),
-            content: makeContent(habitID: habitID, habitName: habitName),
+            content: {
+                let text = MaxLines.snoozed(habit: habitName)
+                return makeContent(habitID: habitID, habitName: habitName, title: text.title, body: text.body)
+            }(),
             trigger: trigger
         )
         try? await UNUserNotificationCenter.current().add(request)
     }
 
-    nonisolated private static func makeContent(habitID: UUID, habitName: String) -> UNMutableNotificationContent {
+    nonisolated private static func makeContent(habitID: UUID, habitName: String, title: String, body: String) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
-        content.title = habitName
-        content.body = "C'est le moment ⏰"
+        content.title = title
+        content.body = body
         content.sound = .default
         content.categoryIdentifier = categoryID
         content.threadIdentifier = habitID.uuidString
-        content.userInfo = ["habitID": habitID.uuidString]
+        content.userInfo = ["habitID": habitID.uuidString, "habitName": habitName]
         return content
     }
 }

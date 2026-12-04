@@ -16,6 +16,8 @@ struct HabitEditorView: View {
     @State private var dailyTarget: Int
     @State private var unit: String
     @State private var note: String
+    @State private var folderID: UUID?
+    @State private var creatingFolder = false
     @AppStorage(AppSettings.Key.firstWeekday, store: AppSettings.defaults) private var firstWeekday = 2
 
     private static let allWeekdays: Set<Int> = Set(1...7)
@@ -32,6 +34,7 @@ struct HabitEditorView: View {
         _dailyTarget = State(initialValue: habit?.target ?? 1)
         _unit = State(initialValue: habit?.unit ?? "")
         _note = State(initialValue: habit?.note ?? "")
+        _folderID = State(initialValue: habit?.folderID ?? AppModel.shared.folderFilter)
     }
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -41,6 +44,18 @@ struct HabitEditorView: View {
             Form {
                 Section {
                     TextField("Nom", text: $name, prompt: Text("Ex. : Méditer 10 minutes"))
+                }
+
+                Section("Dossier") {
+                    HStack {
+                        Picker("Dossier", selection: $folderID) {
+                            Text("Sans dossier").tag(UUID?.none)
+                            ForEach(model.folders()) { folder in
+                                Label(folder.name, systemImage: folder.symbol).tag(UUID?.some(folder.id))
+                            }
+                        }
+                        Button("Nouveau…") { creatingFolder = true }
+                    }
                 }
 
                 Section("Apparence") {
@@ -76,7 +91,10 @@ struct HabitEditorView: View {
             Divider()
             footer
         }
-        .frame(width: 460, height: 680)
+        .frame(width: 460, height: 720)
+        .sheet(isPresented: $creatingFolder) {
+            FolderEditorView(folder: nil) { folderID = $0.id }
+        }
     }
 
     // MARK: - Sections
@@ -249,6 +267,7 @@ struct HabitEditorView: View {
         target.dailyTarget = dailyTarget
         target.unit = dailyTarget > 1 ? unit.trimmingCharacters(in: .whitespaces) : ""
         target.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        target.folderID = folderID
         if habit == nil {
             model.insert(target)
         } else {

@@ -27,6 +27,7 @@ enum AppSection: String, CaseIterable, Identifiable {
 final class SheetRouter {
     var editorTarget: EditorTarget?
     var detailHabit: Habit?
+    var folderTarget: FolderTarget?
 }
 
 enum EditorTarget: Identifiable {
@@ -42,5 +43,39 @@ enum EditorTarget: Identifiable {
 
     var habit: Habit? {
         if case .edit(let habit) = self { habit } else { nil }
+    }
+}
+
+/// Tri des habitudes du jour.
+enum HabitSortMode: String, CaseIterable, Identifiable {
+    case time, manual, name, streak
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .time: "Heure la plus proche"
+        case .manual: "Ordre manuel"
+        case .name: "Nom (A → Z)"
+        case .streak: "Plus longue série"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .time: "clock"
+        case .manual: "hand.draw"
+        case .name: "textformat"
+        case .streak: "flame"
+        }
+    }
+
+    func sorted(_ habits: [Habit], now: Date) -> [Habit] {
+        switch self {
+        case .time: Habit.byProximity(habits, now: now)
+        case .manual: habits
+        case .name: habits.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        case .streak: habits.sorted { $0.streak > $1.streak }
+        }
     }
 }

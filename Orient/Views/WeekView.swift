@@ -5,7 +5,10 @@ import SwiftUI
 struct WeekView: View {
     @Environment(AppModel.self) private var model
     @Environment(SheetRouter.self) private var router
-    @Query(sort: [SortDescriptor(\Habit.sortOrder), SortDescriptor(\Habit.createdAt)]) private var habits: [Habit]
+    @Query(sort: [SortDescriptor(\Habit.sortOrder), SortDescriptor(\Habit.createdAt)]) private var allHabits: [Habit]
+    @Query(sort: \MoodEntry.day) private var moods: [MoodEntry]
+
+    private var habits: [Habit] { allHabits.filter(model.matchesFilter) }
     @AppStorage(AppSettings.Key.firstWeekday, store: AppSettings.defaults) private var firstWeekday = 2
     @AppStorage(AppSettings.Key.accentHex, store: AppSettings.defaults) private var accentHex = "#34C759"
 
@@ -30,6 +33,25 @@ struct WeekView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 navigator(days: days, calendar: calendar)
+
+                if !habits.isEmpty {
+                    let previous = WeekData(habits: habits, days: WeekData.days(offset: weekOffset - 1, today: today, calendar: calendar),
+                                            today: today, calendar: calendar)
+                    let weekMoods = moods.filter { days.contains(calendar.startOfDay(for: $0.day)) }
+                    let moodAverage = weekMoods.isEmpty ? nil : Double(weekMoods.map(\.rating).reduce(0, +)) / Double(weekMoods.count)
+                    MaxSays(
+                        pose: MaxLines.pose(forRate: data.rate),
+                        text: MaxLines.weekComment(
+                            rate: data.rate,
+                            delta: data.rate.flatMap { r in previous.rate.map { r - $0 } },
+                            perfectDays: data.perfectDays,
+                            elapsedDays: data.elapsedDays,
+                            isCurrentWeek: weekOffset == 0,
+                            mood: moodAverage
+                        ),
+                        title: "Max fait le bilan"
+                    )
+                }
 
                 if habits.isEmpty {
                     ContentUnavailableView("Aucune habitude", systemImage: "calendar",

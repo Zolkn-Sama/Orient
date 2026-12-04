@@ -5,6 +5,7 @@ import SwiftUI
 struct MaxMoodCard: View {
     @Environment(AppModel.self) private var model
     @Query(sort: \MoodEntry.day, order: .reverse) private var moods: [MoodEntry]
+    @Query private var habits: [Habit]
     @State private var hovered: Int?
 
     private var today: MoodEntry? {
@@ -22,7 +23,8 @@ struct MaxMoodCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 SpeechBubble {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Max").font(.caption.weight(.bold)).foregroundStyle(Color.maxBrown)
+                        Text(rating == nil ? "Max · \(MaxLines.greeting(at: .now))" : "Max")
+                            .font(.caption.weight(.bold)).foregroundStyle(Color.maxBrown)
                         Text(rating.map { MaxContent.reply(for: $0) } ?? Mood.question)
                             .font(.title3.weight(.medium))
                             .fixedSize(horizontal: false, vertical: true)
@@ -46,6 +48,13 @@ struct MaxMoodCard: View {
                         .onHover { hovered = $0 ? value : (hovered == value ? nil : hovered) }
                     }
                     Spacer(minLength: 0)
+                }
+
+                if let line = MaxReminderLine.make(habits: habits, mood: rating) {
+                    Label(line, systemImage: "bell.badge")
+                        .font(.callout)
+                        .foregroundStyle(Color.maxBrown)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Text(rating.map { "Humeur du jour : \(Mood.label($0)) · clique un autre émoji pour changer" }
@@ -109,7 +118,35 @@ private struct EmojiButton: View {
     }
 }
 
-private struct SpeechBubble<Content: View>: View {
+/// Max qui commente : avatar + bulle. Utilisé sur toutes les pages.
+struct MaxSays: View {
+    let pose: String
+    let text: String
+    var title: String = "Max"
+    var avatarSize: CGFloat = 72
+
+    @AppStorage(AppSettings.Key.maxEnabled, store: AppSettings.defaults) private var maxEnabled = true
+
+    var body: some View {
+        if maxEnabled {
+            HStack(alignment: .center, spacing: 14) {
+                MaxAvatar(pose: pose, size: avatarSize)
+                SpeechBubble {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(title).font(.caption.weight(.bold)).foregroundStyle(Color.maxBrown)
+                        Text(text)
+                            .font(.callout)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .padding(12)
+            .background(Color.maxCream.opacity(0.7), in: RoundedRectangle(cornerRadius: 16))
+        }
+    }
+}
+
+struct SpeechBubble<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
