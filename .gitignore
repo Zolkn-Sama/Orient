@@ -8,6 +8,11 @@ DerivedData/
 build/
 *.xcresult
 
+# Sources de Max (planche de design et répliques brutes) : gardées en local.
+# L'app embarque les poses et répliques générées dans Orient/Max/ (scripts/prepare-max.sh).
+RelaxMax.png
+R*pliqueMax.txt
+
 # Divers
 *.orig
 *.swp

@@ -28,8 +28,9 @@ Prérequis : Xcode 26, un compte Apple configuré dans Xcode (Réglages → Comp
 ./scripts/release.sh               # crée le DMG et le publie dans une Release GitHub
 ```
 
-Les illustrations et répliques de Max viennent de `RelaxMax.png` et `RépliqueMax.txt` ;
-après les avoir modifiées : `./scripts/prepare-max.sh --force`.
+Les poses et répliques de Max sont dans `Orient/Max/`. Elles sont générées par
+`./scripts/prepare-max.sh --force` à partir de la planche `RelaxMax.png` et de `RépliqueMax.txt`
+(non versionnées) placées à la racine.
 
 ## Installer sur un autre Mac (compte Apple gratuit)
 
