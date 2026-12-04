@@ -31,12 +31,14 @@ jobs:
 
       - name: Compiler pour iPhone (sans signature)
         run: |
+          set -o pipefail
           BUILD="$(git rev-list --count HEAD)"
           echo "BUILD=$BUILD" >> "$GITHUB_ENV"
           xcodebuild -project Orient.xcodeproj -scheme Orient -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
-            CURRENT_PROJECT_VERSION="$BUILD" build | tail -20
+            CURRENT_PROJECT_VERSION="$BUILD" build 2>&1 | grep -E "error:|warning: .*\.swift|\*\* BUILD" || true
+          test -d build/Build/Products/Release-iphoneos/Orient.app/PlugIns/OrientWidgetExtension.appex
 
       - name: Signature ad hoc avec les entitlements (lus par SideStore / AltStore)
         run: |

@@ -55,7 +55,10 @@ struct ContentView: View {
     private var splitView: some View {
         @Bindable var model = model
         return NavigationSplitView {
-            List(selection: $model.section) {
+            List(selection: Binding<AppSection?>(
+                get: { model.section },
+                set: { if let section = $0 { model.section = section } }
+            )) {
                 Section {
                     ForEach(AppSection.allCases) { section in
                         Label(section.title, systemImage: section.symbol)
