@@ -198,6 +198,9 @@ Toutes les propriétés SwiftData ont une **valeur par défaut** (compatibilité
 - `scripts/setup-auto-update.sh` installe un agent launchd (`com.zolkn-sama.orient.updater`) qui lance `scripts/auto-update.sh` toutes les 5 minutes. Le script fait un `git fetch` dans une copie dédiée (`~/Library/Application Support/OrientUpdater/Orient`) ; si `origin/main` a changé, il lance `scripts/install.sh` puis affiche une notification. Journal : `~/Library/Logs/OrientUpdater.log`.
 - Numéro de build = nombre de commits (`CURRENT_PROJECT_VERSION`), affiché dans Réglages → Version.
 - **Règle** : tout ce qui est poussé sur `main` doit compiler, car c'est installé automatiquement.
+- **Releases** : sur le Mac créé avec `setup-auto-update.sh --publish-releases` (fichier `publish-releases` dans le dossier de l'updater), chaque installation réussie lance `scripts/release.sh` : DMG compilé depuis une copie propre du commit, Release `v<version>-build<n>` publiée sur GitHub (ignorée si elle existe déjà).
+- **Compte gratuit** : profils de 7 jours liés à chaque appareil. L'updater recompile l'app Mac quand son profil expire dans moins de 2 jours (en retirant le profil d'Orient du cache Xcode pour en obtenir un neuf) et réinstalle l'iPhone chaque semaine. Un autre Mac doit compiler lui-même (Xcode + même identifiant Apple) : voir README.
+- **Max est public** : `RelaxMax.png`, `RépliqueMax.txt` et les poses générées dans `Orient/Max/` sont versionnés.
 
 ## 7. Conventions de code
 

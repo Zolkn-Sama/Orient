@@ -28,5 +28,22 @@ Prérequis : Xcode 26, un compte Apple configuré dans Xcode (Réglages → Comp
 ./scripts/release.sh               # crée le DMG et le publie dans une Release GitHub
 ```
 
-Les illustrations et répliques de Max (`RelaxMax.png`, `RépliqueMax.txt`) sont privées et ne sont pas
-versionnées : sans elles, l'app affiche un ourson 🧸 et des répliques par défaut.
+Les illustrations et répliques de Max viennent de `RelaxMax.png` et `RépliqueMax.txt` ;
+après les avoir modifiées : `./scripts/prepare-max.sh --force`.
+
+## Installer sur un autre Mac (compte Apple gratuit)
+
+Avec un compte gratuit, une app ne s'ouvre que sur un Mac où Xcode l'a compilée lui-même.
+Sur le Mac à équiper, une seule fois :
+
+1. Installer **Xcode** depuis l'App Store, l'ouvrir une fois et accepter la licence.
+2. Xcode → Réglages → **Comptes** → **+** → se connecter avec **le même identifiant Apple**
+   que celui qui développe Orient (le Mac est alors ajouté automatiquement à l'équipe).
+3. Dans le Terminal :
+   ```sh
+   git clone https://github.com/Zolkn-Sama/Orient.git ~/Orient
+   ~/Orient/scripts/setup-auto-update.sh
+   ```
+
+Orient s'installe dans `/Applications` en quelques minutes, puis se met à jour tout seul à chaque
+push et se renouvelle chaque semaine (le profil gratuit expire au bout de 7 jours).
