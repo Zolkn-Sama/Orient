@@ -3,6 +3,7 @@ import SwiftUI
 /// Fenêtre Réglages (⌘,).
 struct SettingsView: View {
     var body: some View {
+        #if os(macOS)
         TabView {
             GeneralSettings()
                 .tabItem { Label("Général", systemImage: "gearshape") }
@@ -11,6 +12,12 @@ struct SettingsView: View {
         }
         .frame(width: 460)
         .padding(.vertical, 8)
+        #else
+        List {
+            NavigationLink("Général") { GeneralSettings().navigationTitle("Général") }
+            NavigationLink("Séries & gels") { StreakSettings().navigationTitle("Séries & gels") }
+        }
+        #endif
     }
 }
 

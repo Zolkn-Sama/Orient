@@ -183,6 +183,15 @@ Toutes les propriétés SwiftData ont une **valeur par défaut** (compatibilité
 - **Verrou** (`Shared/DayLock.swift`) : seule la journée en cours se modifie. `AppModel.toggle/decrement/markComplete/reset` refusent toute autre date ; la vue Semaine affiche les jours passés en lecture seule (🔒) ; l'action « Fait ✓ » d'une notification d'un jour passé ne valide rien (jour lu dans l'identifiant du rappel). Le widget et le contrôle valident toujours « maintenant ».
 - **Flammes** (`Shared/Flame.swift`) : aucune flamme sous 3 jours de série, puis Flamme (3+), Brasier (7+), Flamme bleue (14+), Flamme légendaire (30+). `FlameBadge` remplace l'ancien « 🔥 n » partout (app, widget, barre des menus). La fiche d'habitude montre le palier et la progression vers le suivant ; une bannière célèbre chaque nouveau palier.
 
+### 6.9 iPhone et iPad (v6)
+
+- Les cibles `Orient` et `OrientWidgetExtension` sont **multiplateformes** (`SUPPORTED_PLATFORMS = iphoneos iphonesimulator macosx`, iOS 17+). Entitlements iOS : `Config/*-iOS.entitlements` (App Group seul, pas de sandbox).
+- Code propre à une plateforme isolé dans `Shared/Platform.swift` (`PlatformImage`, `Color.hexString`) et `Orient/Services/Feedback.swift` (son Mac / vibration iPhone, URL des réglages). La barre des menus et la fenêtre Réglages restent propres au Mac (`#if os(macOS)`).
+- Interface : barre latérale sur Mac/iPad (taille régulière), **onglets sur iPhone** (Aujourd'hui, Semaine, Tableau de bord, Plus = niveau, dossiers, réglages) avec filtre de dossier dans la barre de navigation. Mises en page compactes : carte de Max sur deux rangées, grille de la semaine nom + 7 cases, tuiles 2×2, graphiques empilés.
+- **Écran verrouillé iPhone** : `LockScreenWidget` (rectangulaire : prochaine habitude validable d'un tap ; circulaire : jauge x/y ; ligne).
+- Installation : `scripts/install-ios.sh` (plateforme iOS d'Xcode requise + iPhone appairé). L'updater l'appelle après chaque mise à jour et chaque semaine (profil de développement gratuit valable 7 jours) si l'iPhone est joignable.
+- **Synchro Mac ↔ iPhone** : préparée pour SwiftData + CloudKit (pas de contrainte `.unique`, valeurs par défaut partout) mais **inactive** tant que la capacité iCloud n'est pas ajoutée (nécessite l'Apple Developer Program payant). Sans elle, chaque appareil a ses propres données.
+
 ### 6.6 Distribution et mises à jour
 
 - Dépôt : `git@github.com:Zolkn-Sama/Orient.git` (privé), branche `main`.

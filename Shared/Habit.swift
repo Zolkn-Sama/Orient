@@ -12,7 +12,7 @@ nonisolated struct ReminderTime: Codable, Hashable, Identifiable, Sendable {
 
 @Model
 final class Habit {
-    @Attribute(.unique) var id: UUID = UUID()
+    var id: UUID = UUID()
     var name: String = ""
     var symbol: String = "checkmark.circle"
     var colorHex: String = "#34C759"

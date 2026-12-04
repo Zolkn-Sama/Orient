@@ -1,17 +1,60 @@
-import AppKit
 import SwiftData
 import SwiftUI
 
-/// Fenêtre principale : barre latérale (Aujourd'hui / Semaine / Tableau de bord).
+/// Fenêtre principale : barre latérale sur Mac et iPad, onglets sur iPhone.
 struct ContentView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var router = SheetRouter()
     @State private var showCelebration = false
     @AppStorage(AppSettings.Key.celebrate, store: AppSettings.defaults) private var celebrate = true
 
     var body: some View {
+        @Bindable var router = router
+        root
+            .environment(router)
+            .overlay(alignment: .top) {
+                if showCelebration {
+                    CelebrationBanner(message: model.celebrationMessage)
+                        .padding(.top, 12)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+            }
+            .sheet(item: $router.editorTarget) { target in
+                HabitEditorView(habit: target.habit)
+            }
+            .sheet(item: $router.folderTarget) { target in
+                FolderEditorView(folder: target.folder)
+            }
+            .sheet(item: $router.detailHabit) { habit in
+                HabitDetailView(habit: habit) {
+                    router.detailHabit = nil
+                    router.editorTarget = .edit(habit)
+                }
+            }
+            .onChange(of: model.celebrationCount) { _, _ in
+                guard celebrate else { return }
+                Feedback.celebrate()
+                withAnimation(.spring) { showCelebration = true }
+                Task {
+                    try? await Task.sleep(for: .seconds(2.5))
+                    withAnimation { showCelebration = false }
+                }
+            }
+    }
+
+    @ViewBuilder
+    private var root: some View {
+        if sizeClass == .compact {
+            PhoneTabs()
+        } else {
+            splitView
+        }
+    }
+
+    private var splitView: some View {
         @Bindable var model = model
-        NavigationSplitView {
+        return NavigationSplitView {
             List(selection: $model.section) {
                 Section {
                     ForEach(AppSection.allCases) { section in
@@ -35,7 +78,9 @@ struct ContentView: View {
                 }
             }
             .navigationTitle(model.section.title)
+            #if os(macOS)
             .navigationSubtitle(activeFolderName.map { "Dossier : \($0)" } ?? "")
+            #endif
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
@@ -47,33 +92,86 @@ struct ContentView: View {
                 }
             }
         }
-        .environment(router)
-        .overlay(alignment: .top) {
-            if showCelebration {
-                CelebrationBanner(message: model.celebrationMessage)
-                    .padding(.top, 12)
-                    .transition(.move(edge: .top).combined(with: .opacity))
+    }
+}
+
+/// iPhone : un onglet par page, plus un onglet « Plus » (dossiers, niveau, réglages).
+private struct PhoneTabs: View {
+    @Environment(AppModel.self) private var model
+    @Environment(SheetRouter.self) private var router
+
+    var body: some View {
+        TabView {
+            tab(.today) { TodayView() }
+            tab(.week) { WeekView() }
+            tab(.dashboard) { DashboardView() }
+            NavigationStack {
+                List {
+                    Section {
+                        SidebarLevelBadge()
+                            .listRowInsets(EdgeInsets())
+                    }
+                    FolderSidebarSection()
+                    Section {
+                        NavigationLink {
+                            SettingsView()
+                                .navigationTitle("Réglages")
+                        } label: {
+                            Label("Réglages", systemImage: "gearshape")
+                        }
+                    }
+                }
+                .navigationTitle("Plus")
             }
+            .tabItem { Label("Plus", systemImage: "ellipsis.circle") }
         }
-        .sheet(item: $router.editorTarget) { target in
-            HabitEditorView(habit: target.habit)
+    }
+
+    private func tab<Content: View>(_ section: AppSection, @ViewBuilder content: () -> Content) -> some View {
+        NavigationStack {
+            content()
+                .navigationTitle(section.title)
+                .toolbar {
+                    ToolbarItem(placement: .navigation) {
+                        FolderFilterMenu()
+                    }
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            router.editorTarget = .new
+                        } label: {
+                            Label("Nouvelle habitude", systemImage: "plus")
+                        }
+                    }
+                }
         }
-        .sheet(item: $router.folderTarget) { target in
-            FolderEditorView(folder: target.folder)
-        }
-        .sheet(item: $router.detailHabit) { habit in
-            HabitDetailView(habit: habit) {
-                router.detailHabit = nil
-                router.editorTarget = .edit(habit)
-            }
-        }
-        .onChange(of: model.celebrationCount) { _, _ in
-            guard celebrate else { return }
-            NSSound(named: "Glass")?.play()
-            withAnimation(.spring) { showCelebration = true }
-            Task {
-                try? await Task.sleep(for: .seconds(2.5))
-                withAnimation { showCelebration = false }
+        .tabItem { Label(section.title, systemImage: section.symbol) }
+    }
+}
+
+/// Choix du dossier affiché (iPhone : dans la barre de navigation).
+struct FolderFilterMenu: View {
+    @Environment(AppModel.self) private var model
+    @Query(sort: [SortDescriptor(\HabitFolder.sortOrder), SortDescriptor(\HabitFolder.createdAt)]) private var folders: [HabitFolder]
+
+    var body: some View {
+        if !folders.isEmpty {
+            Menu {
+                Button {
+                    model.folderFilter = nil
+                } label: {
+                    if model.folderFilter == nil { Label("Toutes", systemImage: "checkmark") } else { Text("Toutes") }
+                }
+                Divider()
+                ForEach(folders) { folder in
+                    Button {
+                        model.folderFilter = folder.id
+                    } label: {
+                        if model.folderFilter == folder.id { Label(folder.name, systemImage: "checkmark") } else { Text(folder.name) }
+                    }
+                }
+            } label: {
+                Label(folders.first { $0.id == model.folderFilter }?.name ?? "Dossiers",
+                      systemImage: model.folderFilter == nil ? "folder" : "folder.fill")
             }
         }
     }
@@ -132,7 +230,7 @@ struct NotificationsDeniedBanner: View {
                 .font(.callout)
             Spacer()
             Button("Ouvrir les Réglages") {
-                if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension") {
+                if let url = Feedback.notificationSettingsURL {
                     openURL(url)
                 }
             }

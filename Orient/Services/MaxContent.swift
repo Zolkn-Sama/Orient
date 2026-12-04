@@ -1,4 +1,9 @@
+import Foundation
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 
 /// Illustrations et répliques de Max, embarquées depuis Orient/Max/ (contenu privé, non versionné).
 /// Si elles sont absentes (build sans ces fichiers), l'app utilise un emoji et des répliques par défaut.
@@ -66,12 +71,12 @@ enum MaxContent {
         return Double(days.filter { habit.isDone(on: $0) }.count) / Double(days.count)
     }
 
-    private static var cache: [String: NSImage] = [:]
+    private static var cache: [String: PlatformImage] = [:]
 
-    static func image(named name: String) -> NSImage? {
+    static func image(named name: String) -> PlatformImage? {
         if let cached = cache[name] { return cached }
         guard let url = Bundle.main.url(forResource: name, withExtension: "png"),
-              let image = NSImage(contentsOf: url) else { return nil }
+              let image = PlatformImage(contentsOfFile: url.path) else { return nil }
         cache[name] = image
         return image
     }

@@ -7,7 +7,10 @@ struct OrientWidgetBundle: WidgetBundle {
         HabitWidget()
         ProgressWidget()
         HistoryWidget()
-        if #available(macOS 26.0, *) {
+        #if os(iOS)
+        LockScreenWidget()
+        #endif
+        if #available(macOS 26.0, iOS 18.0, *) {
             NextHabitControl()
         }
     }

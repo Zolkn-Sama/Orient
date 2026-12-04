@@ -6,70 +6,99 @@ struct MaxMoodCard: View {
     @Environment(AppModel.self) private var model
     @Query(sort: \MoodEntry.day, order: .reverse) private var moods: [MoodEntry]
     @Query private var habits: [Habit]
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var hovered: Int?
 
     private var today: MoodEntry? {
         moods.first { Calendar.current.isDateInToday($0.day) }
     }
 
+    private var compact: Bool { sizeClass == .compact }
+
     var body: some View {
         let rating = today?.rating
+        let avatar = MaxAvatar(pose: Mood.pose(rating), size: compact ? 70 : 120)
+            .id(Mood.pose(rating))
+            .transition(.scale(scale: 0.85).combined(with: .opacity))
 
-        HStack(alignment: .center, spacing: 16) {
-            MaxAvatar(pose: Mood.pose(rating), size: 120)
-                .id(Mood.pose(rating))
-                .transition(.scale(scale: 0.85).combined(with: .opacity))
-
-            VStack(alignment: .leading, spacing: 12) {
-                SpeechBubble {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(rating == nil ? "Max · \(MaxLines.greeting(at: .now))" : "Max")
-                            .font(.caption.weight(.bold)).foregroundStyle(Color.maxBrown)
-                        Text(rating.map { MaxContent.reply(for: $0, habits: habits) } ?? Mood.question)
-                            .font(.title3.weight(.medium))
-                            .fixedSize(horizontal: false, vertical: true)
-                            .id(rating ?? 0)
-                            .textSelection(.enabled)
-                            .transition(.opacity)
+        Group {
+            if compact {
+                // iPhone : Max et sa bulle en haut, les émojis sur toute la largeur en dessous.
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(alignment: .center, spacing: 12) {
+                        avatar
+                        bubble(rating: rating)
+                    }
+                    emojiRow(rating: rating)
+                    footer(rating: rating)
+                }
+            } else {
+                HStack(alignment: .center, spacing: 16) {
+                    avatar
+                    VStack(alignment: .leading, spacing: 12) {
+                        bubble(rating: rating)
+                        emojiRow(rating: rating)
+                        footer(rating: rating)
                     }
                 }
-
-                HStack(spacing: 8) {
-                    ForEach(Mood.range, id: \.self) { value in
-                        EmojiButton(
-                            emoji: Mood.emoji(value),
-                            label: Mood.label(value),
-                            isSelected: rating == value,
-                            isDimmed: rating != nil && rating != value && hovered != value
-                        ) {
-                            withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
-                                model.setMood(value)
-                            }
-                        }
-                        .onHover { hovered = $0 ? value : (hovered == value ? nil : hovered) }
-                    }
-                    Spacer(minLength: 0)
-                }
-
-                if let line = MaxReminderLine.make(habits: habits, mood: rating) {
-                    Label(line, systemImage: "bell.badge")
-                        .font(.callout)
-                        .foregroundStyle(Color.maxBrown)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                Text(rating.map { "Humeur du jour : \(Mood.label($0)) · clique un autre émoji pour changer" }
-                     ?? "Un clic suffit pour répondre à Max.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
         }
-        .padding(16)
+        .padding(compact ? 12 : 16)
         .background(
             LinearGradient(colors: [Color.maxCream, Color.maxCream.opacity(0.4)], startPoint: .topLeading, endPoint: .bottomTrailing),
             in: RoundedRectangle(cornerRadius: 18)
         )
         .padding(.vertical, 4)
+    }
+
+    private func bubble(rating: Int?) -> some View {
+        SpeechBubble {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(rating == nil ? "Max · \(MaxLines.greeting(at: .now))" : "Max")
+                    .font(.caption.weight(.bold)).foregroundStyle(Color.maxBrown)
+                Text(rating.map { MaxContent.reply(for: $0, habits: habits) } ?? Mood.question)
+                    .font(compact ? .callout.weight(.medium) : .title3.weight(.medium))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .id(rating ?? 0)
+                    .textSelection(.enabled)
+                    .transition(.opacity)
+            }
+        }
+    }
+
+    private func emojiRow(rating: Int?) -> some View {
+        HStack(spacing: compact ? 0 : 8) {
+            ForEach(Mood.range, id: \.self) { value in
+                EmojiButton(
+                    emoji: Mood.emoji(value),
+                    label: Mood.label(value),
+                    isSelected: rating == value,
+                    isDimmed: rating != nil && rating != value && hovered != value,
+                    compact: compact
+                ) {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
+                        model.setMood(value)
+                    }
+                }
+                .onHover { hovered = $0 ? value : (hovered == value ? nil : hovered) }
+                if compact && value < Mood.range.upperBound { Spacer(minLength: 4) }
+            }
+            if !compact { Spacer(minLength: 0) }
+        }
+    }
+
+    @ViewBuilder
+    private func footer(rating: Int?) -> some View {
+        if let line = MaxReminderLine.make(habits: habits, mood: rating) {
+            Label(line, systemImage: "bell.badge")
+                .font(compact ? .footnote : .callout)
+                .foregroundStyle(Color.maxBrown)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        Text(rating.map { "Humeur du jour : \(Mood.label($0)) · \(compact ? "touche" : "clique") un autre émoji pour changer" }
+             ?? (compact ? "Un geste suffit pour répondre à Max." : "Un clic suffit pour répondre à Max."))
+            .font(.caption)
+            .foregroundStyle(.secondary)
     }
 }
 
@@ -80,7 +109,7 @@ struct MaxAvatar: View {
 
     var body: some View {
         if let image = MaxContent.image(named: pose) {
-            Image(nsImage: image)
+            Image(platformImage: image)
                 .resizable()
                 .scaledToFit()
                 .frame(width: size, height: size)
@@ -98,13 +127,14 @@ private struct EmojiButton: View {
     let label: String
     let isSelected: Bool
     let isDimmed: Bool
+    var compact = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Text(emoji)
-                .font(.system(size: 30))
-                .frame(width: 50, height: 50)
+                .font(.system(size: compact ? 24 : 30))
+                .frame(width: compact ? 40 : 50, height: compact ? 40 : 50)
                 .background(
                     Circle().fill(isSelected ? Color.maxBrown.opacity(0.22) : Color.white.opacity(0.55))
                 )

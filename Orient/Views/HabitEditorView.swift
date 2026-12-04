@@ -91,7 +91,9 @@ struct HabitEditorView: View {
             Divider()
             footer
         }
+        #if os(macOS)
         .frame(width: 460, height: 720)
+        #endif
         .sheet(isPresented: $creatingFolder) {
             FolderEditorView(folder: nil) { folderID = $0.id }
         }

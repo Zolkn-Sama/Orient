@@ -12,7 +12,7 @@ struct NextHabitValue: Sendable {
 
 /// Contrôle (Centre de contrôle / barre des menus, macOS 26+) : valide la prochaine habitude,
 /// c'est-à-dire la plus proche de l'heure actuelle parmi celles qui restent à faire.
-@available(macOS 26.0, *)
+@available(macOS 26.0, iOS 18.0, *)
 struct NextHabitControl: ControlWidget {
     static let kind = "Zolkn-sama.Orient.NextHabit"
 

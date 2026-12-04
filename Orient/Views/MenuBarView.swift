@@ -1,3 +1,4 @@
+#if os(macOS)
 import SwiftData
 import SwiftUI
 
@@ -110,3 +111,4 @@ struct MenuBarView: View {
         .frame(width: 320)
     }
 }
+#endif

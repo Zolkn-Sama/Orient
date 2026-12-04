@@ -36,8 +36,20 @@ fi
 
 REMOTE="$(git rev-parse "origin/$BRANCH")"
 INSTALLED="$(cat "$STATE" 2>/dev/null || echo none)"
+IOS_STAMP="$SUPPORT/ios-installed-at"
+ios_due() {
+  local last; last="$(cat "$IOS_STAMP" 2>/dev/null || echo 0)"
+  (( $(date +%s) - last > 6 * 86400 ))
+}
+
 if [[ "$REMOTE" == "$INSTALLED" ]]; then
-  log "À jour (${REMOTE:0:7})."; exit 0
+  if ios_due && [[ -x scripts/install-ios.sh ]]; then
+    log "Réinstallation iPhone (renouvellement du profil)…"
+    ./scripts/install-ios.sh --if-available || log "iPhone : échec de la réinstallation."
+  else
+    log "À jour (${REMOTE:0:7})."
+  fi
+  exit 0
 fi
 
 log "Nouvelle version ${REMOTE:0:7} (installée : ${INSTALLED:0:7}) — mise à jour…"
@@ -55,6 +67,9 @@ if ORIENT_QUIET=1 ./scripts/install.sh; then
   MESSAGE="$(git log -1 --pretty=%s)"
   log "✓ Installé ${REMOTE:0:7} : $MESSAGE"
   notify "Orient mis à jour" "${REMOTE:0:7} — $MESSAGE"
+  if [[ -x scripts/install-ios.sh ]]; then
+    ./scripts/install-ios.sh --if-available || log "iPhone : échec de l'installation (le Mac reste à jour)."
+  fi
 else
   log "✗ Échec de la compilation de ${REMOTE:0:7} ; nouvel essai au prochain passage."
   notify "Mise à jour d'Orient échouée" "Voir ~/Library/Logs/OrientUpdater.log"

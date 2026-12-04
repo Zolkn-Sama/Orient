@@ -15,6 +15,7 @@ struct DashboardView: View {
     @AppStorage(AppSettings.Key.freezesEnabled, store: AppSettings.defaults) private var freezesEnabled = true
 
     @State private var selectedDay: Date?
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
         let now = Date.now
@@ -41,7 +42,7 @@ struct DashboardView: View {
                         title: "Max commente tes statistiques"
                     )
 
-                    HStack(spacing: 12) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: sizeClass == .compact ? 2 : 4), spacing: 12) {
                         KPITile(title: "Réussite cette semaine", value: stats.weekRate.percentText,
                                 delta: stats.weekDelta, symbol: "chart.pie.fill")
                         KPITile(title: "Jours parfaits d'affilée", value: "\(stats.perfectStreak)",
@@ -60,14 +61,17 @@ struct DashboardView: View {
                         moodChart(now: now)
                     }
 
-                    HStack(alignment: .top, spacing: 16) {
+                    let layout = sizeClass == .compact
+                        ? AnyLayout(VStackLayout(spacing: 16))
+                        : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+                    layout {
                         card("Réussite par habitude — 30 jours") {
                             habitChart(stats.perHabit)
                         }
                         card("Séries en cours") {
                             streakList(stats.streaks)
                         }
-                        .frame(maxWidth: 300)
+                        .frame(maxWidth: sizeClass == .compact ? .infinity : 300)
                     }
 
                     card("Historique global — 20 semaines") {

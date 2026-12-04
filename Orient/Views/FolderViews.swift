@@ -141,7 +141,9 @@ struct FolderEditorView: View {
             }
         }
         .padding(20)
+        #if os(macOS)
         .frame(width: 360)
+        #endif
     }
 
     private func save() {

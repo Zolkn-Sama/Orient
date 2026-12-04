@@ -15,6 +15,8 @@ struct WeekView: View {
     /// Décalage en semaines par rapport à la semaine actuelle (0 = cette semaine).
     @State private var weekOffset = 0
     @State private var selectedDay: Date?
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    private var compact: Bool { sizeClass == .compact }
 
     private var calendar: Calendar {
         var calendar = Calendar.current
@@ -61,7 +63,10 @@ struct WeekView: View {
                     summary(data, accent: accent)
                     dayStrip(data, selected: selected, accent: accent)
                     habitGrid(data, selected: selected, accent: accent)
-                    WeekLegend()
+                    ViewThatFits {
+                        WeekLegend()
+                        ScrollView(.horizontal, showsIndicators: false) { WeekLegend() }
+                    }
                     DayDetail(day: selected, today: today, habits: data.plannedHabits(on: selected)) { habit in
                         model.toggle(habit, on: selected)
                     }
@@ -118,7 +123,7 @@ struct WeekView: View {
         let progress = Progression.compute(records: habits.map(\.record), asOf: .now, rules: AppSettings.freezeRules)
         let weekXP = data.days.reduce(0) { $0 + (progress.xpByDay[$1] ?? 0) }
 
-        return HStack(spacing: 12) {
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: compact ? 2 : 4), spacing: 12) {
             WeekTile(title: "Réussite", symbol: "chart.pie.fill", tint: accent) {
                 HStack(spacing: 10) {
                     RingView(fraction: data.rate ?? 0, color: accent, lineWidth: 6)
@@ -188,8 +193,8 @@ struct WeekView: View {
                 .help(isToday ? "Aujourd'hui" : day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
             }
         }
-        .padding(.leading, WeekData.labelWidth + 8)
-        .padding(.trailing, WeekData.scoreWidth + 8)
+        .padding(.leading, compact ? 0 : WeekData.labelWidth + 8)
+        .padding(.trailing, compact ? 0 : WeekData.scoreWidth + 8)
     }
 
     // MARK: - Grille
@@ -198,39 +203,49 @@ struct WeekView: View {
         VStack(spacing: 6) {
             ForEach(habits) { habit in
                 let info = data.infos[habit.id] ?? StreakInfo()
-                HStack(spacing: 8) {
-                    Button {
-                        router.detailHabit = habit
-                    } label: {
-                        HabitWeekLabel(habit: habit, streak: info.current)
+                let label = Button {
+                    router.detailHabit = habit
+                } label: {
+                    HabitWeekLabel(habit: habit, streak: info.current)
+                }
+                .buttonStyle(.plain)
+                let cells = ForEach(data.days, id: \.self) { day in
+                    WeekCell(
+                        state: data.cellState(habit, on: day, frozen: info.frozenDays),
+                        color: Color(hex: habit.colorHex),
+                        isSelectedDay: day == selected,
+                        isFuture: day > data.today,
+                        isLocked: day < data.today,
+                        tooltip: data.tooltip(habit, on: day, frozen: info.frozenDays)
+                    ) {
+                        model.toggle(habit, on: day)
                     }
-                    .buttonStyle(.plain)
-                    .frame(width: WeekData.labelWidth, alignment: .leading)
+                }
+                let score = data.score(habit)
+                let scoreView = VStack(alignment: .trailing, spacing: 3) {
+                    Text("\(score.done)/\(score.planned)")
+                        .font(.callout.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(score.planned > 0 && score.done >= score.planned ? Color.green : .primary)
+                    ProgressView(value: score.planned == 0 ? 0 : Double(score.done) / Double(score.planned))
+                        .tint(Color(hex: habit.colorHex))
+                        .frame(width: 50)
+                }
+                .frame(width: WeekData.scoreWidth, alignment: .trailing)
 
-                    ForEach(data.days, id: \.self) { day in
-                        WeekCell(
-                            state: data.cellState(habit, on: day, frozen: info.frozenDays),
-                            color: Color(hex: habit.colorHex),
-                            isSelectedDay: day == selected,
-                            isFuture: day > data.today,
-                            isLocked: day < data.today,
-                            tooltip: data.tooltip(habit, on: day, frozen: info.frozenDays)
-                        ) {
-                            model.toggle(habit, on: day)
+                Group {
+                    if compact {
+                        VStack(spacing: 8) {
+                            HStack { label; scoreView }
+                            HStack(spacing: 5) { cells }
+                        }
+                    } else {
+                        HStack(spacing: 8) {
+                            label.frame(width: WeekData.labelWidth, alignment: .leading)
+                            cells
+                            scoreView
                         }
                     }
-
-                    let score = data.score(habit)
-                    VStack(alignment: .trailing, spacing: 3) {
-                        Text("\(score.done)/\(score.planned)")
-                            .font(.callout.weight(.semibold))
-                            .monospacedDigit()
-                            .foregroundStyle(score.planned > 0 && score.done >= score.planned ? Color.green : .primary)
-                        ProgressView(value: score.planned == 0 ? 0 : Double(score.done) / Double(score.planned))
-                            .tint(Color(hex: habit.colorHex))
-                            .frame(width: 50)
-                    }
-                    .frame(width: WeekData.scoreWidth, alignment: .trailing)
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)

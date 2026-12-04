@@ -15,6 +15,7 @@ struct HabitDetailView: View {
         let info = habit.streakInfo(asOf: now)
         let color = Color(hex: habit.colorHex)
 
+        ScrollView {
         VStack(alignment: .leading, spacing: 18) {
             header(color: color)
 
@@ -82,7 +83,10 @@ struct HabitDetailView: View {
             }
         }
         .padding(22)
-        .frame(width: 520)
+        }
+        #if os(macOS)
+        .frame(width: 520, height: 640)
+        #endif
     }
 
     private func header(color: Color) -> some View {

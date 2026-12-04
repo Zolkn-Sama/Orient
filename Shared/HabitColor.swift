@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 
 extension Color {
@@ -14,17 +13,6 @@ extension Color {
             green: Double((value >> 8) & 0xFF) / 255,
             blue: Double(value & 0xFF) / 255
         )
-    }
-}
-
-extension Color {
-    /// « #RRGGBB » en sRGB, pour stocker une couleur choisie librement.
-    var hexString: String? {
-        guard let rgb = NSColor(self).usingColorSpace(.sRGB) else { return nil }
-        let r = Int((rgb.redComponent * 255).rounded())
-        let g = Int((rgb.greenComponent * 255).rounded())
-        let b = Int((rgb.blueComponent * 255).rounded())
-        return String(format: "#%02X%02X%02X", r, g, b)
     }
 }
 
