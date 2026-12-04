@@ -222,9 +222,11 @@ struct DashboardView: View {
                         if freezesEnabled && row.freezes > 0 {
                             Text("❄️ \(row.freezes)").font(.caption)
                         }
-                        Text("🔥 \(row.current)")
-                            .font(.callout.weight(.semibold))
-                            .monospacedDigit()
+                        if FlameTier(streak: row.current) == .none {
+                            Text("\(row.current) j").font(.callout).foregroundStyle(.secondary).monospacedDigit()
+                        } else {
+                            FlameBadge(streak: row.current)
+                        }
                     }
                 }
                 .buttonStyle(.plain)

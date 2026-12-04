@@ -49,6 +49,8 @@ struct HabitDetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
+            FlameProgress(streak: info.current)
+
             milestones(best: info.best, color: color)
 
             VStack(alignment: .leading, spacing: 6) {
@@ -160,5 +162,39 @@ struct HabitDetailView: View {
         }
         guard scheduled > 0 else { return "—" }
         return "\(Int((Double(done) / Double(scheduled) * 100).rounded())) %"
+    }
+}
+
+/// Palier de flamme actuel et progression vers le suivant.
+private struct FlameProgress: View {
+    let streak: Int
+
+    var body: some View {
+        let tier = FlameTier(streak: streak)
+        HStack(spacing: 14) {
+            Image(systemName: tier >= .blaze ? "flame.circle.fill" : "flame.fill")
+                .font(.system(size: 34))
+                .foregroundStyle(LinearGradient(colors: tier.colors, startPoint: .bottom, endPoint: .top))
+                .opacity(tier == .none ? 0.35 : 1)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(tier == .none ? "Flamme à allumer" : tier.name).font(.headline)
+                if let next = tier.next {
+                    let start = tier.threshold
+                    ProgressView(value: Double(streak - start), total: Double(next.threshold - start))
+                        .tint(next.colors[1])
+                    Text(tier == .none
+                         ? "Encore \(next.threshold - streak) jour(s) d'affilée pour allumer ta flamme 🔥"
+                         : "Encore \(next.threshold - streak) jour(s) pour « \(next.name) »")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("Palier maximal atteint, tu es une légende !")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(12)
+        .background(tier.colors[1].opacity(tier == .none ? 0.05 : 0.1), in: RoundedRectangle(cornerRadius: 12))
     }
 }

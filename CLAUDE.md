@@ -178,6 +178,11 @@ Toutes les propriétés SwiftData ont une **valeur par défaut** (compatibilité
 - **Dossiers** (`HabitFolder`, `Habit.folderID`) : section « Dossiers » de la barre latérale (clic = filtre appliqué aux pages Aujourd'hui, Semaine et Tableau de bord ; clic droit = modifier/supprimer), choix dans l'éditeur, clic droit sur une habitude → « Déplacer vers ». Supprimer un dossier ne supprime pas ses habitudes.
 - **Tri** (`HabitSortMode`) : heure la plus proche, manuel (glisser-déposer), nom, plus longue série ; option « Grouper par dossier ».
 
+### 6.8 Verrou des jours passés et flammes (v5)
+
+- **Verrou** (`Shared/DayLock.swift`) : seule la journée en cours se modifie. `AppModel.toggle/decrement/markComplete/reset` refusent toute autre date ; la vue Semaine affiche les jours passés en lecture seule (🔒) ; l'action « Fait ✓ » d'une notification d'un jour passé ne valide rien (jour lu dans l'identifiant du rappel). Le widget et le contrôle valident toujours « maintenant ».
+- **Flammes** (`Shared/Flame.swift`) : aucune flamme sous 3 jours de série, puis Flamme (3+), Brasier (7+), Flamme bleue (14+), Flamme légendaire (30+). `FlameBadge` remplace l'ancien « 🔥 n » partout (app, widget, barre des menus). La fiche d'habitude montre le palier et la progression vers le suivant ; une bannière célèbre chaque nouveau palier.
+
 ### 6.6 Distribution et mises à jour
 
 - Dépôt : `git@github.com:Zolkn-Sama/Orient.git` (privé), branche `main`.

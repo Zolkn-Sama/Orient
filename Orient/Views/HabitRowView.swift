@@ -56,12 +56,7 @@ struct HabitRowView: View {
                     .help("\(info.freezesAvailable) gel(s) disponible(s) : un jour manqué ne cassera pas la série")
             }
 
-            if info.current > 0 {
-                Text("🔥 \(info.current)")
-                    .font(.callout.weight(.semibold))
-                    .monospacedDigit()
-                    .help("Série : \(info.current) jour(s) prévu(s) d'affilée — record : \(info.best)")
-            }
+            FlameBadge(streak: info.current)
         }
         .padding(.vertical, 4)
         .opacity(interactive ? 1 : 0.6)

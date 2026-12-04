@@ -50,7 +50,7 @@ struct ContentView: View {
         .environment(router)
         .overlay(alignment: .top) {
             if showCelebration {
-                CelebrationBanner()
+                CelebrationBanner(message: model.celebrationMessage)
                     .padding(.top, 12)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
@@ -110,8 +110,10 @@ private struct SidebarLevelBadge: View {
 }
 
 private struct CelebrationBanner: View {
+    let message: String
+
     var body: some View {
-        Label("Journée parfaite ! 🎉", systemImage: "star.fill")
+        Label(message, systemImage: message.contains("🔥") || message.contains("flamme") || message.contains("brasier") ? "flame.fill" : "star.fill")
             .font(.headline)
             .padding(.horizontal, 18)
             .padding(.vertical, 10)

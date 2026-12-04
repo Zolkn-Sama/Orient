@@ -213,6 +213,7 @@ struct WeekView: View {
                             color: Color(hex: habit.colorHex),
                             isSelectedDay: day == selected,
                             isFuture: day > data.today,
+                            isLocked: day < data.today,
                             tooltip: data.tooltip(habit, on: day, frozen: info.frozenDays)
                         ) {
                             model.toggle(habit, on: day)
@@ -307,10 +308,10 @@ private struct WeekData {
     func tooltip(_ habit: Habit, on day: Date, frozen: Set<Date>) -> String {
         let date = day.formatted(.dateTime.weekday(.wide).day().month(.wide))
         switch cellState(habit, on: day, frozen: frozen) {
-        case .done: return "\(date) — validée ✓ (cliquer pour annuler)"
-        case .partial(let count, let target): return "\(date) — \(count)/\(target) (cliquer pour ajouter)"
-        case .frozen: return "\(date) — manquée, série sauvée par un gel ❄️ (cliquer pour valider)"
-        case .missed: return "\(date) — manquée (cliquer pour valider après coup)"
+        case .done: return "\(date) — validée ✓"
+        case .partial(let count, let target): return "\(date) — \(count)/\(target)"
+        case .frozen: return "\(date) — manquée, série sauvée par un gel ❄️"
+        case .missed: return "\(date) — manquée"
         case .pending: return "\(date) — à faire aujourd'hui"
         case .upcoming: return "\(date) — à venir"
         case .off: return "\(date) — non prévue"
@@ -330,6 +331,7 @@ private struct WeekCell: View {
     let color: Color
     let isSelectedDay: Bool
     let isFuture: Bool
+    let isLocked: Bool
     let tooltip: String
     let onTap: () -> Void
 
@@ -348,8 +350,8 @@ private struct WeekCell: View {
             .contentShape(RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)
-        .disabled(isFuture)
-        .help(tooltip)
+        .disabled(isFuture || isLocked)
+        .help(isLocked ? "\(tooltip) — journée terminée, verrouillée 🔒" : tooltip)
     }
 
     @ViewBuilder
@@ -401,7 +403,7 @@ private struct HabitWeekLabel: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(habit.name).font(.callout.weight(.medium)).lineLimit(1)
                 HStack(spacing: 6) {
-                    if streak > 0 { Text("🔥 \(streak)") }
+                    FlameBadge(streak: streak, compact: true)
                     if habit.target > 1 { Text("\(habit.target) \(habit.unit.isEmpty ? "fois" : habit.unit)/j") }
                 }
                 .font(.caption2)
@@ -462,7 +464,7 @@ private struct WeekLegend: View {
             item(Image(systemName: "circle.dashed").foregroundStyle(.secondary), "À faire / à venir")
             item(Text("—").foregroundStyle(.tertiary), "Non prévue")
             Spacer()
-            Text("Clique sur une case pour valider ou annuler, même un jour passé.")
+            Label("Seule la journée en cours se valide ; les jours passés sont verrouillés.", systemImage: "lock.fill")
                 .foregroundStyle(.secondary)
         }
         .font(.caption)
@@ -491,6 +493,11 @@ private struct DayDetail: View {
             HStack {
                 Text(day == today ? "Aujourd'hui" : day.formatted(.dateTime.weekday(.wide).day().month(.wide)).capitalized)
                     .font(.headline)
+                if day < today {
+                    Label("Verrouillée", systemImage: "lock.fill")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 Spacer()
                 if !habits.isEmpty {
                     Text("\(done)/\(habits.count) validées")
@@ -528,7 +535,7 @@ private struct DayDetail: View {
                             .contentShape(RoundedRectangle(cornerRadius: 10))
                         }
                         .buttonStyle(.plain)
-                        .disabled(isFuture)
+                        .disabled(isFuture || day < today)
                     }
                 }
             }

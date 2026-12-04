@@ -21,6 +21,8 @@ nonisolated final class NotificationDelegate: NSObject, UNUserNotificationCenter
 
         switch response.actionIdentifier {
         case ReminderScheduler.doneAction:
+            // Rappel d'un jour passé : la journée est verrouillée, on ne valide rien.
+            guard DayLock.reminderIsActionable(response.notification.request.identifier) else { return }
             await AppModel.shared.markDone(habitID: habitID)
         case ReminderScheduler.snoozeAction:
             await ReminderScheduler.snooze(habitID: habitID, habitName: content.userInfo["habitName"] as? String ?? content.title)

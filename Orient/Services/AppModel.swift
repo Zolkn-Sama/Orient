@@ -58,18 +58,21 @@ final class AppModel {
     // MARK: - Actions
 
     func toggle(_ habit: Habit, on date: Date = .now) {
+        guard DayLock.isEditable(date) else { return }
         let wasDone = habit.isDone(on: date)
         habit.toggle(on: date)
         didChangeProgress(of: habit, on: date, wasDone: wasDone)
     }
 
     func decrement(_ habit: Habit, on date: Date = .now) {
+        guard DayLock.isEditable(date) else { return }
         let wasDone = habit.isDone(on: date)
         habit.decrement(on: date)
         didChangeProgress(of: habit, on: date, wasDone: wasDone)
     }
 
     func markComplete(_ habit: Habit, on date: Date = .now) {
+        guard DayLock.isEditable(date) else { return }
         let wasDone = habit.isDone(on: date)
         let missing = habit.target - habit.count(on: date)
         let day = Calendar.current.startOfDay(for: date)
@@ -78,6 +81,7 @@ final class AppModel {
     }
 
     func reset(_ habit: Habit, on date: Date = .now) {
+        guard DayLock.isEditable(date) else { return }
         let wasDone = habit.isDone(on: date)
         habit.reset(on: date)
         didChangeProgress(of: habit, on: date, wasDone: wasDone)
@@ -85,14 +89,23 @@ final class AppModel {
 
     /// Incrémenté quand une journée devient parfaite : déclenche la célébration.
     private(set) var celebrationCount = 0
+    private(set) var celebrationMessage = "Journée parfaite ! 🎉"
 
     private func didChangeProgress(of habit: Habit, on date: Date, wasDone: Bool) {
+        let tierBefore = FlameTier(streak: habit.streakInfo(asOf: date).current - (habit.isDone(on: date) && !wasDone ? 1 : 0))
         commit()
         guard habit.isDone(on: date), !wasDone else { return }
         let id = habit.id
         Task { await ReminderIdentifier.removeRemainingToday(habitID: id, now: date) }
+        let tier = FlameTier(streak: habit.streakInfo(asOf: date).current)
         let todays = allHabits().filter { $0.isScheduled(on: date) }
-        if todays.allSatisfy({ $0.isDone(on: date) }) {
+        if tier > tierBefore {
+            celebrationMessage = tier == .flame
+                ? "« \(habit.name) » s'enflamme ! 🔥"
+                : "« \(habit.name) » passe en \(tier.name.lowercased()) !"
+            celebrationCount += 1
+        } else if todays.allSatisfy({ $0.isDone(on: date) }) {
+            celebrationMessage = "Journée parfaite ! 🎉"
             celebrationCount += 1
         }
     }

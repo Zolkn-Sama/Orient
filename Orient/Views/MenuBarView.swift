@@ -75,10 +75,7 @@ struct MenuBarView: View {
                                 .monospacedDigit()
                                 .foregroundStyle(.secondary)
                         }
-                        let streak = habit.streak
-                        if streak > 0 {
-                            Text("🔥 \(streak)").font(.caption).monospacedDigit()
-                        }
+                        FlameBadge(streak: habit.streak, compact: true)
                     }
                     .contentShape(Rectangle())
                 }

@@ -93,11 +93,7 @@ private struct HabitWidgetRow: View {
                     Text("❄️\(habit.freezes)")
                         .font(.caption2)
                 }
-                if habit.streak > 0 {
-                    Text(compact ? "🔥\(habit.streak)" : "🔥 \(habit.streak)")
-                        .font(.caption)
-                        .monospacedDigit()
-                }
+                FlameBadge(streak: habit.streak, compact: true)
             }
             .contentShape(Rectangle())
         }
