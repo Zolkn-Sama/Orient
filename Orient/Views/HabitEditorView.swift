@@ -270,6 +270,7 @@ struct HabitEditorView: View {
         target.unit = dailyTarget > 1 ? unit.trimmingCharacters(in: .whitespaces) : ""
         target.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
         target.folderID = folderID
+        target.touch()
         if habit == nil {
             model.insert(target)
         } else {

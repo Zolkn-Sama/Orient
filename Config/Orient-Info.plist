@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Orient utilise le réseau local pour synchroniser tes habitudes directement avec tes autres appareils, sans passer par Internet.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_orient-sync._tcp</string>
+		<string>_orient-sync._udp</string>
+	</array>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Orient peut utiliser le Bluetooth pour se synchroniser avec tes appareils à proximité.</string>
+</dict>
+</plist>

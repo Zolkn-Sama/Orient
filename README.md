@@ -113,6 +113,20 @@ Prérequis : un Mac avec Xcode configuré (voir plus haut) et un iPhone sous iOS
 - les données de l'iPhone et du Mac ne sont **pas synchronisées** (la synchro iCloud demande
   l'Apple Developer Program payant).
 
+## Synchroniser le Mac et l'iPhone
+
+Orient se synchronise **directement entre tes appareils**, en Bluetooth ou en Wi-Fi local : pas de
+serveur, pas de compte, pas d'iCloud, et les échanges sont chiffrés.
+
+1. Ouvre Orient sur les deux appareils, proches l'un de l'autre.
+2. Sur le premier : **Réglages → Synchronisation → Afficher un code d'appairage**.
+3. Sur le second : **Réglages → Synchronisation → Entrer un code**, choisis l'appareil, saisis le code.
+
+C'est tout : ensuite, dès que l'app est ouverte sur les deux appareils à proximité, ils échangent leurs
+données automatiquement (et à chaque modification). On peut ajouter d'autres appareils de la même façon.
+Si un appareil a été modifié loin de l'autre, tout est fusionné à la prochaine rencontre : pour chaque
+journée et chaque réglage, la modification la plus récente l'emporte.
+
 ## Licence
 
 [MIT](LICENSE)

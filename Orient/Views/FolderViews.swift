@@ -152,6 +152,7 @@ struct FolderEditorView: View {
             folder.name = trimmed
             folder.symbol = symbol
             folder.colorHex = colorHex
+            folder.updatedAt = .now
             model.commit()
         } else {
             let created = model.createFolder(name: trimmed, symbol: symbol, colorHex: colorHex)

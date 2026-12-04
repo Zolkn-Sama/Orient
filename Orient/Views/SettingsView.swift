@@ -9,6 +9,8 @@ struct SettingsView: View {
                 .tabItem { Label("Général", systemImage: "gearshape") }
             StreakSettings()
                 .tabItem { Label("Séries & gels", systemImage: "flame") }
+            SyncSettingsView()
+                .tabItem { Label("Synchronisation", systemImage: "arrow.triangle.2.circlepath") }
         }
         .frame(width: 460)
         .padding(.vertical, 8)
@@ -16,6 +18,7 @@ struct SettingsView: View {
         List {
             NavigationLink("Général") { GeneralSettings().navigationTitle("Général") }
             NavigationLink("Séries & gels") { StreakSettings().navigationTitle("Séries & gels") }
+            NavigationLink("Synchronisation") { SyncSettingsView().navigationTitle("Synchronisation") }
         }
         #endif
     }

@@ -31,6 +31,10 @@ final class Habit {
     var sortOrder: Int = 0
     /// Dossier de rangement (nil = « Sans dossier »).
     var folderID: UUID?
+    /// Dernière modification des réglages de l'habitude (synchronisation : la plus récente gagne).
+    var updatedAt: Date = Date()
+    /// Dernière modification de chaque journée, clé « yyyy-MM-dd » (synchronisation jour par jour).
+    var dayStamps: [String: Date] = [:]
 
     init(
         name: String,
@@ -73,7 +77,26 @@ final class Habit {
             reset(on: date)
         } else {
             completions.append(Calendar.current.startOfDay(for: date))
+            touchDay(date)
         }
+    }
+
+    /// Fixe le nombre de réalisations d'un jour (utilisé par « marquer comme fait » et les intents).
+    func setCount(_ count: Int, on date: Date) {
+        let calendar = Calendar.current
+        completions.removeAll { calendar.isDate($0, inSameDayAs: date) }
+        completions.append(contentsOf: Array(repeating: calendar.startOfDay(for: date), count: max(0, count)))
+        touchDay(date)
+    }
+
+    /// Note qu'une journée vient d'être modifiée sur cet appareil.
+    func touchDay(_ date: Date, at stamp: Date = .now) {
+        dayStamps[ReminderIdentifier.dayString(date)] = stamp
+    }
+
+    /// Note que les réglages de l'habitude viennent d'être modifiés.
+    func touch(at stamp: Date = .now) {
+        updatedAt = stamp
     }
 
     /// Retire une réalisation du jour.
@@ -81,12 +104,14 @@ final class Habit {
         let calendar = Calendar.current
         if let index = completions.lastIndex(where: { calendar.isDate($0, inSameDayAs: date) }) {
             completions.remove(at: index)
+            touchDay(date)
         }
     }
 
     func reset(on date: Date) {
         let calendar = Calendar.current
         completions.removeAll { calendar.isDate($0, inSameDayAs: date) }
+        touchDay(date)
     }
 
     func streakInfo(asOf now: Date = .now, rules: FreezeRules = AppSettings.freezeRules) -> StreakInfo {

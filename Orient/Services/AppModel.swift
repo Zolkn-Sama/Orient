@@ -49,6 +49,7 @@ final class AppModel {
         }
         WidgetRefresher.reloadAll()
         ReminderScheduler.reschedule(habits: allHabits())
+        SyncService.shared.localDidChange()
     }
 
     func allHabits() -> [Habit] {
@@ -76,7 +77,7 @@ final class AppModel {
         let wasDone = habit.isDone(on: date)
         let missing = habit.target - habit.count(on: date)
         let day = Calendar.current.startOfDay(for: date)
-        if missing > 0 { habit.completions.append(contentsOf: Array(repeating: day, count: missing)) }
+        if missing > 0 { habit.setCount(habit.target, on: day) }
         didChangeProgress(of: habit, on: date, wasDone: wasDone)
     }
 
@@ -133,6 +134,7 @@ final class AppModel {
         } catch {
             print("Échec de la sauvegarde de l'humeur : \(error)")
         }
+        SyncService.shared.localDidChange()
         // Les rappels du jour reprennent le ton adapté à l'humeur.
         ReminderScheduler.reschedule(habits: allHabits())
         WidgetRefresher.reloadAll()
@@ -150,6 +152,7 @@ final class AppModel {
                                  sortOrder: (folders().map(\.sortOrder).max() ?? -1) + 1)
         context.insert(folder)
         try? context.save()
+        SyncService.shared.localDidChange()
         return folder
     }
 
@@ -158,14 +161,17 @@ final class AppModel {
         let id = folder.id
         for habit in allHabits() where habit.folderID == id {
             habit.folderID = nil
+            habit.touch()
         }
         if folderFilter == id { folderFilter = nil }
+        context.insert(SyncTombstone(id: id, kind: "folder"))
         context.delete(folder)
         commit()
     }
 
     func move(_ habit: Habit, to folder: HabitFolder?) {
         habit.folderID = folder?.id
+        habit.touch()
         commit()
     }
 
@@ -191,8 +197,9 @@ final class AppModel {
         let ordered = Self.sorted(allHabits()).map { habit in
             subsetIDs.contains(habit.id) ? (iterator.next() ?? habit) : habit
         }
-        for (index, habit) in ordered.enumerated() {
+        for (index, habit) in ordered.enumerated() where habit.sortOrder != index {
             habit.sortOrder = index
+            habit.touch()
         }
         commit()
     }
@@ -208,6 +215,7 @@ final class AppModel {
 
     func delete(_ habit: Habit) {
         let id = habit.id
+        context.insert(SyncTombstone(id: id, kind: "habit"))
         context.delete(habit)
         commit()
         Task { await ReminderIdentifier.removeAll(habitID: id) }
@@ -220,7 +228,7 @@ final class AppModel {
         let now = Date.now
         if !habit.isDone(on: now) {
             // Pour un objectif multiple, « Fait ✓ » compte une réalisation.
-            habit.completions.append(Calendar.current.startOfDay(for: now))
+            habit.setCount(habit.count(on: now) + 1, on: now)
             commit()
         }
         guard habit.isDone(on: now) else { return }

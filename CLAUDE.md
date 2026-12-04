@@ -192,6 +192,14 @@ Toutes les propriétés SwiftData ont une **valeur par défaut** (compatibilité
 - Installation : `scripts/install-ios.sh` (plateforme iOS d'Xcode requise + iPhone appairé). L'updater l'appelle après chaque mise à jour et chaque semaine (profil de développement gratuit valable 7 jours) si l'iPhone est joignable.
 - **Synchro Mac ↔ iPhone** : préparée pour SwiftData + CloudKit (pas de contrainte `.unique`, valeurs par défaut partout) mais **inactive** tant que la capacité iCloud n'est pas ajoutée (nécessite l'Apple Developer Program payant). Sans elle, chaque appareil a ses propres données.
 
+### 6.10 Synchronisation directe entre appareils (v7)
+
+- **Transport** (`Orient/Services/SyncService.swift`) : MultipeerConnectivity (Bluetooth, Wi-Fi, Wi-Fi direct), service `orient-sync`, session chiffrée. Aucun serveur ni compte. Mac : entitlements `network.client/server` ; Info.plist complémentaire `Config/Orient-Info.plist` (réseau local, Bonjour, Bluetooth). iOS : actif seulement au premier plan.
+- **Appairage** : un appareil affiche un code à 6 chiffres (`beginHostingPairing`), l'autre le saisit (`join`) ; l'hôte transmet alors la clé secrète du groupe (32 octets). Ensuite les appareils se reconnaissent par `pid` = SHA-256 de la clé (la clé ne circule plus) ; un seul des deux invite l'autre (jeton d'instance le plus petit).
+- **Échanges** : à la connexion et après chaque modification locale (`AppModel.commit`, humeur, widget), chaque appareil envoie un `SyncSnapshot` complet ; le receveur fusionne (`SyncMerge`, symétrique et déterministe), applique (`SyncStore.apply`) et renvoie le résultat si l'autre n'avait pas tout.
+- **Règles de fusion** (`Shared/SyncModel.swift`, testées) : réglages d'une habitude et dossiers → `updatedAt` le plus récent ; validations → **jour par jour**, `Habit.dayStamps[jour]` le plus récent (données antérieures : nombre maximal) ; humeurs → `updatedAt` par jour ; suppressions → `SyncTombstone` (l'élément reste supprimé sauf s'il a été modifié après).
+- **Règle** : toute modification d'une habitude doit mettre à jour `updatedAt` (`habit.touch()`) ou `dayStamps` (`toggle`, `decrement`, `reset`, `setCount` le font) ; ne jamais modifier `completions` directement.
+
 ### 6.6 Distribution et mises à jour
 
 - Dépôt : `git@github.com:Zolkn-Sama/Orient.git` (privé), branche `main`.

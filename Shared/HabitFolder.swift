@@ -10,6 +10,8 @@ final class HabitFolder {
     var colorHex: String = "#B0875F"
     var sortOrder: Int = 0
     var createdAt: Date = Date()
+    /// Dernière modification (synchronisation : la plus récente gagne).
+    var updatedAt: Date = Date()
 
     init(name: String, symbol: String = "folder", colorHex: String = "#B0875F", sortOrder: Int = 0) {
         self.id = UUID()

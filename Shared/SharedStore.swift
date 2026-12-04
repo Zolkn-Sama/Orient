@@ -32,7 +32,7 @@ nonisolated enum SharedStore {
 
     /// Ne plante jamais : en dernier recours, un stockage en mémoire (le widget affiche alors un état vide).
     private static func makeContainer() -> ModelContainer {
-        let schema = Schema([Habit.self, MoodEntry.self, HabitFolder.self])
+        let schema = Schema([Habit.self, MoodEntry.self, HabitFolder.self, SyncTombstone.self])
         if let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup) {
             let url = groupURL.appending(path: "Habits.store")
             do {

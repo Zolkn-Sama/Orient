@@ -10,6 +10,8 @@ enum ExternalChangeObserver {
                 Task { @MainActor in
                     AppModel.shared.reloadIfExternallyChanged()
                     ReminderScheduler.reschedule(habits: AppModel.shared.allHabits())
+                    // Une validation faite dans le widget part aussi vers les autres appareils.
+                    SyncService.shared.localDidChange()
                 }
             },
             SharedStore.externalChangeNotification as CFString,

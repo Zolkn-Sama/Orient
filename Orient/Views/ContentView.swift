@@ -69,8 +69,12 @@ struct ContentView: View {
             }
             .navigationSplitViewColumnWidth(min: 170, ideal: 190)
             .safeAreaInset(edge: .bottom) {
-                SidebarLevelBadge()
-                    .padding(10)
+                VStack(alignment: .leading, spacing: 8) {
+                    SyncStatusRow()
+                        .padding(.horizontal, 4)
+                    SidebarLevelBadge()
+                }
+                .padding(10)
             }
         } detail: {
             Group {
@@ -116,6 +120,12 @@ private struct PhoneTabs: View {
                     }
                     FolderSidebarSection()
                     Section {
+                        NavigationLink {
+                            SyncSettingsView()
+                                .navigationTitle("Synchronisation")
+                        } label: {
+                            SyncStatusRow()
+                        }
                         NavigationLink {
                             SettingsView()
                                 .navigationTitle("Réglages")

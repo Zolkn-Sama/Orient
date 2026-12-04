@@ -29,6 +29,7 @@ struct OrientApp: App {
                 }
                 #endif
                 .task {
+                    SyncService.shared.start()
                     WidgetRefresher.reloadAll()
                     await model.requestAuthorizationIfNeeded()
                     ReminderScheduler.reschedule(habits: model.allHabits())
@@ -43,7 +44,13 @@ struct OrientApp: App {
         #endif
         .onChange(of: scenePhase) { _, phase in
             #if os(iOS)
-            if phase == .active { didBecomeActive() }
+            // iOS : la recherche d'appareils ne fonctionne qu'au premier plan.
+            if phase == .active {
+                didBecomeActive()
+                SyncService.shared.start()
+            } else if phase == .background {
+                SyncService.shared.stop()
+            }
             #endif
         }
 

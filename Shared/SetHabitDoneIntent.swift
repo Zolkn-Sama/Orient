@@ -26,7 +26,7 @@ struct SetHabitDoneIntent: SetValueIntent {
 
         let now = Date.now
         if value && !habit.isDone(on: now) {
-            habit.completions.append(Calendar.current.startOfDay(for: now))
+            habit.setCount(habit.count(on: now) + 1, on: now)
         } else if !value {
             habit.reset(on: now)
         }
