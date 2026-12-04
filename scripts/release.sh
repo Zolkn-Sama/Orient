@@ -3,9 +3,6 @@
 #
 #   ./scripts/release.sh             DMG + Release GitHub
 #   ./scripts/release.sh --dmg-only  DMG seulement (dans dist/)
-#   ORIENT_WITH_MAX=1 ./scripts/release.sh   inclut les illustrations et répliques privées de Max
-#
-# Par défaut le contenu privé de Max n'est PAS inclus : il resterait téléchargeable depuis GitHub.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
@@ -21,24 +18,25 @@ if [[ $DMG_ONLY == 0 ]]; then
   fi
 fi
 
+BUILD="$(git rev-list --count "$COMMIT")"
+VERSION="$(awk -F' = ' '/MARKETING_VERSION/ {gsub(/;/, "", $2); print $2; exit}' Orient.xcodeproj/project.pbxproj)"
+TAG="v$VERSION-build$BUILD"
+if [[ $DMG_ONLY == 0 ]] && gh release view "$TAG" >/dev/null 2>&1; then
+  echo "✓ La Release $TAG existe déjà."; exit 0
+fi
+
 WORK="$(mktemp -d)"
 trap 'git -C "$ROOT" worktree remove --force "$WORK/src" 2>/dev/null; rm -rf "$WORK"' EXIT
 
 # Compilation depuis une copie propre du commit (aucun fichier local non versionné).
 git worktree add --quiet --detach "$WORK/src" "$COMMIT"
-if [[ "${ORIENT_WITH_MAX:-0}" == "1" && -d Orient/Max ]]; then
-  rsync -a Orient/Max/ "$WORK/src/Orient/Max/"
-  echo "▸ Contenu privé de Max inclus."
-fi
 
-BUILD="$(git rev-list --count "$COMMIT")"
 echo "▸ Compilation Release (build $BUILD · ${COMMIT:0:7})…"
 xcodebuild -project "$WORK/src/Orient.xcodeproj" -scheme Orient -configuration Release \
   -destination 'generic/platform=macOS' -allowProvisioningUpdates \
   -derivedDataPath "$WORK/dd" CURRENT_PROJECT_VERSION="$BUILD" build -quiet
 
 APP="$WORK/dd/Build/Products/Release/Orient.app"
-VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")"
 NAME="Orient-$VERSION-build$BUILD"
 
 echo "▸ Création du DMG…"
@@ -52,7 +50,6 @@ echo "✓ dist/$NAME.dmg ($(du -h "dist/$NAME.dmg" | cut -f1))"
 
 [[ $DMG_ONLY == 1 ]] && exit 0
 
-TAG="v$VERSION-build$BUILD"
 PREVIOUS="$(git describe --tags --abbrev=0 "$COMMIT^" 2>/dev/null || true)"
 NOTES="$(git log --pretty='- %s' ${PREVIOUS:+$PREVIOUS..}"$COMMIT" | head -40)"
 echo "▸ Publication de la Release $TAG sur GitHub…"

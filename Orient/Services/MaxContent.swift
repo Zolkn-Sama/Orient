@@ -5,10 +5,10 @@ import AppKit
 import UIKit
 #endif
 
-/// Illustrations et répliques de Max, embarquées depuis Orient/Max/ (contenu privé, non versionné).
-/// Si elles sont absentes (build sans ces fichiers), l'app utilise un emoji et des répliques par défaut.
+/// Illustrations et répliques de Max, embarquées depuis Orient/Max/ (générées par scripts/prepare-max.sh).
+/// Si elles sont absentes, l'app utilise un emoji et des répliques par défaut.
 enum MaxContent {
-    /// Répliques personnelles (fichier privé RépliqueMax.txt), une par humeur ; nil si absent.
+    /// Répliques de RépliqueMax.txt, une par humeur ; nil si absent.
     static let customReplies: [String]? = {
         guard let url = Bundle.main.url(forResource: "RepliquesMax", withExtension: "txt"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }

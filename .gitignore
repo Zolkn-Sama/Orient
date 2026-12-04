@@ -8,12 +8,6 @@ DerivedData/
 build/
 *.xcresult
 
-# Contenu privé de Max (illustrations et répliques) — jamais publié.
-# Les poses et répliques sont générées dans Orient/Max/ par scripts/prepare-max.sh.
-RelaxMax.png
-R*pliqueMax.txt
-Orient/Max/
-
 # Divers
 *.orig
 *.swp

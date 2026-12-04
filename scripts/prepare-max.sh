@@ -1,28 +1,23 @@
 #!/bin/zsh
-# Prépare le contenu privé de Max (non versionné) pour la compilation :
+# Régénère le contenu de Max embarqué dans l'app à partir des fichiers sources :
 #   RelaxMax.png     → Orient/Max/max-*.png (poses découpées)
 #   RépliqueMax.txt  → Orient/Max/RepliquesMax.txt
-# puis en garde une copie pour la mise à jour automatique (qui compile depuis GitHub, sans ces fichiers).
+#
+#   ./scripts/prepare-max.sh           ne fait rien si les poses existent déjà
+#   ./scripts/prepare-max.sh --force   redécoupe tout (après modification de RelaxMax.png)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DEST="Orient/Max"
-SUPPORT="$HOME/Library/Application Support/OrientUpdater"
 mkdir -p "$DEST"
 
-if [[ -f RelaxMax.png ]] && [[ ! -f "$DEST/max-hello.png" || RelaxMax.png -nt "$DEST/max-hello.png" ]]; then
+if [[ -f RelaxMax.png ]] && [[ "${1:-}" == "--force" || ! -f "$DEST/max-hello.png" ]]; then
   echo "▸ Découpe des poses de Max…"
   swift scripts/extract-max.swift RelaxMax.png "$DEST" >/dev/null
 fi
 
 REPLIES=(R*pliqueMax.txt(N))
-if (( ${#REPLIES} )); then
+if (( ${#REPLIES} )) && ! cmp -s "${REPLIES[1]}" "$DEST/RepliquesMax.txt"; then
   cp "${REPLIES[1]}" "$DEST/RepliquesMax.txt"
-fi
-
-# Copie de secours pour l'updater (dossier non protégé, lisible par l'agent launchd).
-if [[ -d "$SUPPORT" ]] && ls "$DEST"/* >/dev/null 2>&1; then
-  mkdir -p "$SUPPORT/private/Max"
-  rsync -a --delete "$DEST/" "$SUPPORT/private/Max/"
 fi
 echo "✓ Max prêt ($(ls "$DEST" | wc -l | tr -d ' ') fichier(s))."

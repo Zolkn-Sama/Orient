@@ -3,6 +3,8 @@
 # Orient est recompilé et réinstallé dans /Applications (vérification toutes les 5 minutes).
 #
 #   ./scripts/setup-auto-update.sh            installer / réinstaller
+#   ./scripts/setup-auto-update.sh --publish-releases   + publie une Release GitHub (DMG) à chaque push
+#                                                         (un seul Mac doit publier : le tien)
 #   ./scripts/setup-auto-update.sh --remove   désinstaller
 set -euo pipefail
 
@@ -53,6 +55,11 @@ cat > "$PLIST" <<PLIST
 </dict>
 </plist>
 PLIST
+
+if [[ "${1:-}" == "--publish-releases" ]]; then
+  touch "$SUPPORT/publish-releases"
+  echo "▸ Ce Mac publiera une Release GitHub à chaque push."
+fi
 
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
 echo "✓ Mise à jour automatique active (toutes les 5 min). Journal : $LOG"
